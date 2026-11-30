@@ -2,6 +2,8 @@ import { createBackend, pointsFor } from "./backend.js";
 import { PROJECT_TYPES, REFLECTION_BONUS, CLUB_NAME, PET_LIFESPAN_HOURS } from "./config.js";
 import { STICKER_PACKS } from "./stickers.js";
 import { renderPet, petHealth, petState } from "./pet.js";
+import { mountRadio } from "./radio.js";
+import { initDesktop, party } from "./desktop.js";
 
 // ------------------------------------------------------------
 // helpers
@@ -34,7 +36,7 @@ const DEFAULT_THEME = {
   font: "VT323", titleFont: "Cyberwave 2000", text: "#ffe3f3", bg: "#0b0a10", pattern: "grid", patternColor: "#1c1726",
   accent: "#ff4fa3", accent2: "#a98bff", title1: "#3a0020", title2: "#a4006a", win: "#16121d",
   led: "#ff5cb4", ledText: "Welcome to IBDP Tech Club ✦ ship something every week ✦ keep Bonbon fed ✦",
-  shell: "#ff5cb4", glitter: false,
+  shell: "#ff5cb4", glitter: false, sparkles: true,
   packs: Object.fromEntries(ALL_PACKS.map((p) => [p, true])),
   stickerCount: 14, stickersFront: false, stickerPos: {}, custom: [],
 };
@@ -89,6 +91,7 @@ function applyTheme(t) {
   document.body.style.backgroundSize = p.size;
   document.body.classList.toggle("stickers-front", !!t.stickersFront);
   document.body.classList.toggle("dark", isDark(t.bg));
+  document.body.classList.toggle("sparkles", t.sparkles !== false);
   $("#ledText").textContent = t.ledText || " ";
   renderStickers();
 }
@@ -266,6 +269,18 @@ function renderHome() {
     </div>`;
 }
 
+// guestbook window on the home page
+const okColor = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : "#ff5cb4");
+async function renderGuestbook() {
+  let notes = [];
+  try { notes = await state.backend.listGuestbook(); } catch (err) { $("#gbError").textContent = "Couldn't load the guestbook: " + err.message; return; }
+  $("#gbMount").innerHTML = notes.length
+    ? notes.map((n) => `<li style="--ink:${okColor(n.color)}"><div class="gb-head"><b>${esc(n.name)}</b><time>${esc(ago(n.createdAt))}</time>
+        ${n.uid === state.user.uid ? `<button type="button" class="gb-del" data-gbdel="${esc(n.id)}" aria-label="Delete my message">×</button>` : ""}</div>
+        <p>${esc(n.text)}</p></li>`).join("")
+    : `<li class="gb-empty">No messages yet. Be the first to sign! ✦</li>`;
+}
+
 function renderUpload() {
   $("#upDate").textContent = new Date().toLocaleDateString(undefined, { day: "numeric", month: "numeric" });
   $("#upServer").textContent = state.profile.name;
@@ -440,6 +455,7 @@ function renderCustomize() {
       <label>Pet name <input id="petNameInput" maxlength="20" value="${esc(state.profile.petName || "Bonbon")}"></label>
       ${color("shell", "Shell colour")}
       <label class="check-row"><input type="checkbox" data-k="glitter" ${t.glitter ? "checked" : ""}> Glitter shell</label>
+      <label class="check-row"><input type="checkbox" data-k="sparkles" ${t.sparkles !== false ? "checked" : ""}> Sparkle cursor trail</label>
     </div>
     <div class="panel">
       <h3>Stickers</h3>
@@ -480,7 +496,10 @@ async function enterApp() {
   state.theme = { ...DEFAULT_THEME, ...(state.profile.theme || {}) };
   $("#taskUser").textContent = state.profile.name;
   $("#clubTitle").textContent = CLUB_NAME;
+  $("#deskUser").textContent = state.profile.name.toLowerCase().replace(/[^a-z0-9_]+/g, "_") || "me";
   show("#appView");
+  if (!state.radio) { state.radio = mountRadio($("#radioMount")); initDesktop(); }
+  renderGuestbook();
   await loadData();
   applyTheme(state.theme);
   setView("home");
@@ -553,7 +572,25 @@ async function main() {
   $("#galPerson").addEventListener("change", renderGallery);
   $("#galType").addEventListener("change", renderGallery);
   $("#startBtn").addEventListener("click", () => $("#startMenu").classList.toggle("hidden"));
-  $("#signOutBtn").addEventListener("click", () => b.signOut());
+  $("#signOutBtn").addEventListener("click", () => { state.radio?.stop(); b.signOut(); });
+  $("#partyBtn").addEventListener("click", () => { $("#startMenu").classList.add("hidden"); party(); });
+
+  // guestbook
+  $("#gbForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = $("#gbText").value.trim();
+    if (!text) return;
+    const btn = $("#gbBtn"); btn.disabled = true; $("#gbError").textContent = "";
+    try {
+      await b.signGuestbook({ uid: state.user.uid, name: state.profile.name }, { text, color: okColor($("[name=gbColor]:checked").value) });
+      $("#gbText").value = ""; toast("Signed the guestbook ✦"); renderGuestbook();
+    } catch (err) { $("#gbError").textContent = "Couldn't sign: " + err.message; }
+    finally { btn.disabled = false; }
+  });
+  $("#gbMount").addEventListener("click", async (e) => {
+    const d = e.target.closest("[data-gbdel]");
+    if (d && confirm("Delete your message?")) { await b.deleteGuestbook(d.dataset.gbdel); renderGuestbook(); }
+  });
   $("#exportBtn").addEventListener("click", () => window.print());
 
   // upload form

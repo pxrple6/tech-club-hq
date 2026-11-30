@@ -85,25 +85,60 @@
 
     <!-- HOME -->
     <section id="view-home" class="view">
+      <p class="desk-path">C:\IBDP\tech_club\<span id="deskUser">me</span>&gt; <span class="desk-hint">drag windows by their title bars ✦ double-click a title bar to snap it back</span></p>
       <div class="grid-home">
+        <nav class="desk-icons" aria-label="Desktop">
+          <button type="button" class="desk-icon" data-view="upload"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="2" fill="var(--accent2)" stroke="#000" stroke-width="2"/><rect x="9" y="4" width="14" height="9" fill="#fff" stroke="#000" stroke-width="2"/><rect x="18" y="6" width="3" height="5" fill="#000"/><rect x="8" y="17" width="16" height="11" fill="#fff" stroke="#000" stroke-width="2"/></svg>upload.exe</button>
+          <button type="button" class="desk-icon" data-view="timeline"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h10l3 3h13v16H3z" fill="#ffd36e" stroke="#000" stroke-width="2"/><path d="M3 13h26v14H3z" fill="#ffe39b" stroke="#000" stroke-width="2"/></svg>CAS folder</button>
+          <button type="button" class="desk-icon" data-view="leaderboard"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14v8a7 7 0 0 1-14 0z" fill="#ffd700" stroke="#000" stroke-width="2"/><path d="M9 7H4c0 5 3 7 6 7M23 7h5c0 5-3 7-6 7" fill="none" stroke="#000" stroke-width="2"/><rect x="14" y="19" width="4" height="4" fill="#ffd700" stroke="#000" stroke-width="2"/><rect x="9" y="23" width="14" height="5" fill="#b07a00" stroke="#000" stroke-width="2"/></svg>leaderboard</button>
+          <button type="button" class="desk-icon" data-view="gallery"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="22" fill="#fff" stroke="#000" stroke-width="2"/><rect x="6" y="8" width="20" height="14" fill="#9fd8ff"/><path d="M6 22l6-7 5 5 3-3 6 5z" fill="#3cb371" stroke="#000" stroke-width="1.5"/><circle cx="21" cy="12" r="2.5" fill="#ffe27a"/></svg>gallery</button>
+          <button type="button" class="desk-icon" data-focus="radio"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="18" rx="3" fill="var(--accent)" stroke="#000" stroke-width="2"/><circle cx="11" cy="18" r="5" fill="#222" stroke="#000" stroke-width="2"/><circle cx="11" cy="18" r="1.5" fill="#fff"/><rect x="19" y="14" width="7" height="3" fill="#7dff9a" stroke="#000"/><path d="M8 9l14-6" stroke="#000" stroke-width="2"/></svg>club radio</button>
+          <button type="button" class="desk-icon" data-focus="guestbook"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 4h20a2 2 0 0 1 2 2v22H7a2 2 0 0 1-2-2z" fill="var(--accent2)" stroke="#000" stroke-width="2"/><path d="M9 4v24" stroke="#000" stroke-width="2"/><path d="M16 11c-1.5-2.5-5 0-2 3l2 2 2-2c3-3-.5-5.5-2-3z" fill="#ff5cb4" stroke="#000"/></svg>guestbook</button>
+          <button type="button" class="desk-icon" data-view="customize"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 1 0 0 26c2 0 3-1.5 2-3.5s0-4 2.5-4H25a4 4 0 0 0 4-4C29 9 23 3 16 3z" fill="#ffe3f3" stroke="#000" stroke-width="2"/><circle cx="9" cy="14" r="2.5" fill="#ff4fa3"/><circle cx="14" cy="8.5" r="2.5" fill="#a98bff"/><circle cx="21" cy="9" r="2.5" fill="#6aa8ff"/><circle cx="10" cy="21" r="2.5" fill="#7dff9a"/></svg>customise</button>
+        </nav>
         <div class="home-col">
-          <div class="win" id="petWin">
-            <div class="win-title"><span><span id="petTitle">bonbon</span>.exe</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+          <div class="win" id="petWin" data-win="pet">
+            <div class="win-title"><span><span id="petTitle">bonbon</span>.exe</span><span class="win-btns"><i title="Minimise">_</i><i title="Maximise">□</i><i title="Close">×</i></span></div>
             <div class="win-body pet-body" id="petMount"></div>
           </div>
-          <div class="win">
-            <div class="win-title"><span>s t a t u s</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+          <div class="win" data-win="status">
+            <div class="win-title"><span>s t a t u s</span><span class="win-btns"><i title="Minimise">_</i><i title="Maximise">□</i><i title="Close">×</i></span></div>
             <div class="win-body" id="statusMount"></div>
           </div>
         </div>
         <div class="home-col">
-          <div class="win">
-            <div class="win-title"><span>my_stats</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+          <div class="win" data-win="stats">
+            <div class="win-title"><span>my_stats</span><span class="win-btns"><i title="Minimise">_</i><i title="Maximise">□</i><i title="Close">×</i></span></div>
             <div class="win-body" id="statsMount"></div>
           </div>
-          <div class="win">
-            <div class="win-title"><span>u p d a t e s . l o g</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+          <div class="win" data-win="radio">
+            <div class="win-title"><span>club_radio.exe</span><span class="win-btns"><i title="Minimise">_</i><i title="Maximise">□</i><i title="Close">×</i></span></div>
+            <div class="win-body" id="radioMount"></div>
+          </div>
+          <div class="win" data-win="updates">
+            <div class="win-title"><span>u p d a t e s . l o g</span><span class="win-btns"><i title="Minimise">_</i><i title="Maximise">□</i><i title="Close">×</i></span></div>
             <div class="win-body" id="updatesMount"></div>
+          </div>
+          <div class="win" data-win="guestbook">
+            <div class="win-title"><span>g u e s t b o o k</span><span class="win-btns"><i title="Minimise">_</i><i title="Maximise">□</i><i title="Close">×</i></span></div>
+            <div class="win-body">
+              <form id="gbForm" class="gb-form">
+                <label class="sr-only" for="gbText">Message</label>
+                <textarea id="gbText" maxlength="200" rows="2" placeholder="leave a msg for the club ✦ (200 chars)" required></textarea>
+                <div class="gb-row">
+                  <span class="gb-colors" role="radiogroup" aria-label="Ink colour">
+                    <label><input type="radio" name="gbColor" value="#ff5cb4" checked><i style="background:#ff5cb4"></i></label>
+                    <label><input type="radio" name="gbColor" value="#a98bff"><i style="background:#a98bff"></i></label>
+                    <label><input type="radio" name="gbColor" value="#6ad7ff"><i style="background:#6ad7ff"></i></label>
+                    <label><input type="radio" name="gbColor" value="#7dff9a"><i style="background:#7dff9a"></i></label>
+                    <label><input type="radio" name="gbColor" value="#ffe27a"><i style="background:#ffe27a"></i></label>
+                  </span>
+                  <button class="btn btn-pink" id="gbBtn">sign it</button>
+                </div>
+              </form>
+              <p id="gbError" class="error" role="alert"></p>
+              <ol class="gb-list" id="gbMount"></ol>
+            </div>
           </div>
         </div>
       </div>
@@ -194,9 +229,13 @@
           <button data-view="upload">Upload a project</button>
           <button data-view="timeline">My CAS folder</button>
           <button data-view="customize">Customise</button>
+          <button data-view="home" data-focus="radio">Club radio</button>
+          <button data-view="home" data-focus="guestbook">Guestbook</button>
+          <button id="partyBtn">Party mode ✦</button>
           <button id="signOutBtn">Sign out</button>
         </div>
       </div>
+      <div class="dock" id="dock" aria-label="Closed windows"></div>
       <span class="task-user" id="taskUser"></span>
       <span class="task-clock" id="clock"></span>
     </footer>

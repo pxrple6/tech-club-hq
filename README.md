@@ -25,6 +25,10 @@ The site needs a Firebase project (free) before anyone can sign in. Until
 | Drag stickers anywhere: their spots are saved | any page |
 | **Bonbon**, the round candy pet: full after every upload, loses health over 7 days, faints at 0, revived by uploading | `js/pet.js` |
 | **updates.log** with the latest uploads and hungry pets, plus a status box with a club points counter | home |
+| Desktop icons, and windows you can drag by the title bar, minimise (_), maximise (□) and close (×). Closed windows wait on the taskbar. Double-click a title bar to snap it back. Spots are remembered in each browser | home, `js/desktop.js` |
+| **club_radio.exe**: a chiptune player with 4 original songs, written as notes and played by the browser (no music files) | home, `js/radio.js` |
+| **Guestbook**: leave a short message for the club in a chosen ink colour; you can delete your own | home |
+| Sparkle cursor trail (turn it off in **customise**) and a secret party mode: type ↑↑↓↓←→←→ B A, or use Start → Party mode | anywhere |
 
 Your artwork from Pinterest, the sticker site, the Y2K mockup and your club
 video is cut into 86 stickers in `assets/stickers/`, grouped into packs:

@@ -71,6 +71,17 @@ class FirebaseBackend {
     await this.F.deleteDoc(this.F.doc(this.db, "images", id)).catch(() => {});
     return this.F.deleteDoc(this.F.doc(this.db, "projects", id));
   }
+  // guestbook: short messages anyone in the club can leave
+  signGuestbook(user, { text, color }) {
+    const { addDoc, collection, serverTimestamp } = this.F;
+    return addDoc(collection(this.db, "guestbook"), { uid: user.uid, name: user.name, text, color, createdAt: serverTimestamp() });
+  }
+  async listGuestbook() {
+    const { getDocs, query, collection, orderBy, limit } = this.F;
+    const s = await getDocs(query(collection(this.db, "guestbook"), orderBy("createdAt", "desc"), limit(40)));
+    return s.docs.map((d) => { const x = d.data(); return { id: d.id, ...x, createdAt: x.createdAt?.toMillis?.() ?? Date.now() }; });
+  }
+  deleteGuestbook(id) { return this.F.deleteDoc(this.F.doc(this.db, "guestbook", id)); }
   async listProjects() {
     const { getDocs, query, collection, orderBy } = this.F;
     const s = await getDocs(query(collection(this.db, "projects"), orderBy("createdAt", "desc")));
