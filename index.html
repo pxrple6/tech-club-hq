@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IBDP Tech Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=Silkscreen&family=Pixelify+Sans:wght@400;700&family=Comic+Neue:wght@400;700&family=Caveat:wght@500;700&family=Permanent+Marker&family=Nunito:wght@400;800&family=Courier+Prime&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/y2k.css">
+</head>
+<body>
+  <!-- pink LED ticker (like the scrolling sign in the club video) -->
+  <div class="led" aria-label="Club message">
+    <div class="led-track"><span id="ledText">Welcome to IBDP Tech Club</span></div>
+  </div>
+
+  <!-- stickers you can drag around live here -->
+  <div id="stickerLayer" aria-hidden="true"></div>
+
+  <!-- ============ FIREBASE NOT CONNECTED YET ============ -->
+  <main id="setupView" class="hidden">
+    <section class="hero"><h1 class="chrome">IBDP Tech Club</h1></section>
+    <div class="win login-win">
+      <div class="win-title"><span>setup_needed.exe</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="win-body">
+        <p><b>Almost there!</b> This site needs a Firebase project before anyone can sign in.</p>
+        <p>Paste your Firebase web config into <code>js/config.js</code>, then reload. The README has step-by-step instructions.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ LOGIN ============ -->
+  <main id="loginView" class="hidden">
+    <section class="hero">
+      <h1 class="chrome">IBDP Tech Club</h1>
+      <p class="hero-sub">HTML, CSS &amp; JS, but make it 2002</p>
+    </section>
+    <div class="win login-win">
+      <div class="win-title"><span>sign_in.exe</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="win-body">
+        <button id="googleBtn" class="btn btn-pink wide">Sign in with Google</button>
+        <div class="or">or</div>
+        <form id="emailForm" class="stack">
+          <label>Email <input id="email" type="email" autocomplete="email" required></label>
+          <label>Password <input id="password" type="password" autocomplete="current-password" minlength="6" required></label>
+          <div class="row">
+            <button class="btn btn-blue" type="submit" data-mode="in">Sign in</button>
+            <button class="btn" type="submit" data-mode="up">Create account</button>
+          </div>
+        </form>
+        <p id="loginError" class="error" role="alert"></p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ FIRST-TIME SETUP ============ -->
+  <main id="onboardView" class="hidden">
+    <div class="win login-win">
+      <div class="win-title"><span>new_user_setup.exe</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="win-body">
+        <h2 class="pixel">Welcome to the club!</h2>
+        <form id="onboardForm" class="stack">
+          <label>What should we call you? <input id="obName" maxlength="30" required></label>
+          <label>Name your coding pet <input id="obPet" maxlength="20" value="Bonbon" required></label>
+          <button class="btn btn-pink wide">Hatch my pet</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ APP ============ -->
+  <main id="appView" class="hidden">
+    <header class="topbar">
+      <h1 class="chrome small" id="clubTitle">IBDP Tech Club</h1>
+      <nav class="tabs" aria-label="Sections">
+        <button data-view="home" class="tab active">home</button>
+        <button data-view="upload" class="tab">upload</button>
+        <button data-view="timeline" class="tab">my CAS folder</button>
+        <button data-view="leaderboard" class="tab">leaderboard</button>
+        <button data-view="gallery" class="tab">gallery</button>
+        <button data-view="customize" class="tab">customise</button>
+      </nav>
+    </header>
+
+    <!-- HOME -->
+    <section id="view-home" class="view">
+      <div class="grid-home">
+        <div class="win" id="petWin">
+          <div class="win-title"><span><span id="petTitle">bonbon</span>.exe</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+          <div class="win-body pet-body" id="petMount"></div>
+        </div>
+        <div class="win">
+          <div class="win-title"><span>my_stats</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+          <div class="win-body" id="statsMount"></div>
+        </div>
+        <div class="paper" id="newsMount"></div>
+      </div>
+    </section>
+
+    <!-- UPLOAD -->
+    <section id="view-upload" class="view hidden">
+      <div class="win upload-win">
+        <div class="win-title"><span>upload_project.exe</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="win-body">
+          <form id="uploadForm" class="upload-grid">
+            <div class="stack">
+              <label>Project title <input id="upTitle" maxlength="60" required placeholder="e.g. The Haunted Canteen"></label>
+              <label>What kind of project? <select id="upType"></select></label>
+              <div id="drop" class="drop" tabindex="0">
+                <input id="upFile" type="file" accept="image/*" hidden>
+                <div id="dropText">Drop a screenshot of your code here<br><small>or click to choose one</small></div>
+                <img id="upPreview" alt="" class="hidden">
+              </div>
+            </div>
+            <div class="guest-check mint">
+              <span class="gc-box gc-date" id="upDate"></span>
+              <span class="gc-box gc-server" id="upServer"></span>
+              <label class="sr-only" for="upReflection">Reflection: what did you learn, and what was hard?</label>
+              <textarea id="upReflection" class="gc-writing" maxlength="2000" placeholder="what did you learn? what was hard?"></textarea>
+              <span class="gc-total" id="pointsPreview">+0</span>
+            </div>
+            <div class="upload-actions">
+              <p class="hint"><span id="charCount">0 chars</span>. Saved in your <b>Use for CAS reflections</b> folder. Uploading also feeds your pet!</p>
+              <button class="btn btn-pink" id="upBtn">Upload + feed pet</button>
+            </div>
+          </form>
+          <p id="upError" class="error" role="alert"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIMELINE / CAS FOLDER -->
+    <section id="view-timeline" class="view hidden">
+      <div class="win">
+        <div class="win-title"><span>Use for CAS reflections</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="win-body">
+          <div class="row between">
+            <p id="timelineSummary"></p>
+            <button class="btn btn-blue" id="exportBtn">Print / save as PDF for CAS</button>
+          </div>
+          <ol class="timeline" id="timelineMount"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section id="view-leaderboard" class="view hidden">
+      <div class="win board-win">
+        <div class="win-title"><span>leaderboard</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="win-body"><ol class="board" id="boardMount"></ol></div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="view-gallery" class="view hidden">
+      <div class="win">
+        <div class="win-title"><span>community vibes</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="win-body">
+          <div class="row">
+            <label>Person <select id="galPerson"></select></label>
+            <label>Type <select id="galType"></select></label>
+          </div>
+          <div class="polaroids" id="galleryMount"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMISE -->
+    <section id="view-customize" class="view hidden">
+      <div class="win">
+        <div class="win-title"><span>control_panel.exe</span><span class="win-btns"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="win-body custom-grid" id="customMount"></div>
+      </div>
+    </section>
+
+    <!-- taskbar -->
+    <footer class="taskbar">
+      <button class="start-btn" id="startBtn" aria-label="Start menu"><span class="start-logo">✦</span> Start</button>
+      <div class="start-menu hidden" id="startMenu">
+        <div class="start-side">IBDP Tech Club</div>
+        <div class="start-items">
+          <button data-view="upload">Upload a project</button>
+          <button data-view="timeline">My CAS folder</button>
+          <button data-view="customize">Customise</button>
+          <button id="signOutBtn">Sign out</button>
+        </div>
+      </div>
+      <span class="task-user" id="taskUser"></span>
+      <span class="task-clock" id="clock"></span>
+    </footer>
+  </main>
+
+  <footer class="ai-note">
+    As much as I may discourage everyone when it comes to using AI, I made heavy use of AI while coding this,
+    especially when it came to making Bonbon 🙂 Either way, I knew what I was doing. AI isn't inherently bad:
+    make use of it wisely :))
+  </footer>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+# IBDP Tech Club
+
+A Y2K-style website for the tech club. Friends sign in, upload screenshots of
+their code with a reflection, earn points, climb the leaderboard, browse each
+other's projects, customise the whole look, and keep a coding pet alive by
+uploading projects.
+
+The site needs a Firebase project (free) before anyone can sign in. Until
+`js/config.js` has your Firebase config, it shows a "setup needed" screen.
+
+---
+
+## What's inside
+
+| Feature | Where |
+|---|---|
+| Sign in with Google or email + password | Firebase Authentication |
+| First-time setup: your name + your pet's name | `onboardView` in `index.html` |
+| Upload a code screenshot + reflection (drag and drop, click, or paste) | **upload** tab |
+| Saved in the **"Use for CAS reflections"** folder, as a timeline with a running points total, plus print / save as PDF | **my CAS folder** tab |
+| Points per project, plus +5 for a reflection of 200+ characters | `js/config.js` |
+| Leaderboard (with everyone's pet status) | **leaderboard** tab |
+| Everyone's projects as polaroids, filter by person and type | **gallery** tab |
+| Title font and text font (including 5 Y2K fonts), all colours, background pattern, LED message, pet name and colour, sticker packs, sticker count, your own stickers, 5 presets | **customise** tab |
+| Drag stickers anywhere: their spots are saved | any page |
+| **Bonbon**, the round candy pet: full after every upload, loses health over 7 days, faints at 0, revived by uploading | `js/pet.js` |
+| "The IBDP Times" newspaper with the latest uploads and hungry pets | home |
+
+Your artwork from Pinterest, the sticker site, the Y2K mockup and your club
+video is cut into 86 stickers in `assets/stickers/`, grouped into packs:
+`check`, `cute`, `pet`, `quote`, `retro`, `video` and `y2k`. They're for this
+private club site only. Don't publish it publicly or sell anything with them,
+because most of that artwork belongs to other people (Bandai, Sanrio,
+Microsoft and Pinterest creators).
+
+---
+
+## Set up Firebase (about 15 minutes, free)
+
+You need a Google account. Everything below fits in Firebase's free **Spark**
+plan: screenshots are stored inside Firestore, so you **don't** need Firebase
+Storage, which requires a paid plan.
+
+1. Go to **console.firebase.google.com** → **Add project**. Name it (e.g.
+   `code-for-cas`). Google Analytics is optional; you can turn it off.
+2. **Add a web app.** On the project's home page, click the **</>** (Web)
+   icon, give it a nickname, and register it. Firebase shows a `firebaseConfig`
+   block. Copy it.
+3. Open `js/config.js` and replace `export const firebaseConfig = null;` with
+   the block you copied (the file shows an example of the format).
+4. **Turn on sign-in.** Go to **Build → Authentication → Get started →
+   Sign-in method**. Enable **Google** and **Email/Password**.
+5. **Create the database.** Go to **Build → Firestore Database → Create
+   database**. Pick a location near you (e.g. `asia-south1` for India) and
+   start in **production mode**.
+6. **Add the security rules.** In Firestore, open the **Rules** tab, delete
+   what's there, paste in everything from `firestore.rules`, and click
+   **Publish**. These rules stop anyone from editing other people's projects
+   or faking their points.
+7. **Allow your website's address to use Google sign-in.** Go to
+   **Authentication → Settings → Authorized domains**. `localhost` is already
+   there. Once the site is online, add its domain too (e.g.
+   `yourname.github.io`).
+
+### Put it online (pick one)
+
+- **GitHub Pages:** upload the whole `tech-club-hq` folder to a repository,
+  then turn on **Settings → Pages** (the same steps as in the Week 4 handout).
+  Add `yourname.github.io` to Authorized domains (step 7).
+- **Firebase Hosting:** install the Firebase CLI (`npm install -g firebase-tools`),
+  then run `firebase login`, `firebase init hosting` (choose your project,
+  public directory `.`, no single-page rewrite) and `firebase deploy`.
+  `firebase.json` is already set up. `firebase deploy --only firestore:rules`
+  also uploads the security rules.
+
+The Firebase `apiKey` in `config.js` is meant to be public: it only
+identifies your project. The security rules are what protect the data.
+
+---
+
+## Run it on your laptop
+
+The site uses JavaScript modules, so double-clicking `index.html` won't work.
+From inside the `tech-club-hq` folder, run:
+
+```bash
+python3 -m http.server 8765
+```
+
+Then open http://localhost:8765.
+
+---
+
+## Change the rules of the game
+
+All in `js/config.js`:
+
+- **Points per project type** (`PROJECT_TYPES`). If you change a number, change
+  the same number in `firestore.rules` and publish the rules again. Otherwise
+  uploads will be rejected.
+- **Reflection bonus** (`REFLECTION_BONUS`): 200 characters for +5 points. Also
+  mirrored in `firestore.rules`.
+- **How long the pet survives without code** (`PET_LIFESPAN_HOURS`): 168 hours (7 days).
+
+To add your own sticker packs, put images in `assets/stickers/` named
+`packname-01.webp`, `packname-02.webp`, and so on, then add them to
+`js/stickers.js`. Any image format works if you use the matching file ending.
+
+## Paper backgrounds
+
+The guest checks (`assets/paper/guest-check-mint|pink|cream.webp`) and the
+IBDP Times masthead and newsprint (`assets/paper/ibdp-times-masthead.webp`,
+`newsprint.webp`) are blank images; the website writes on top of them. To
+swap in your own, keep the same file names and sizes (guest check 800×1200
+with 16 ruled lines starting 280px from the top, 48px apart).
+
+## Fonts
+
+Hooey, Cyberwave 2000, Astroz, Superglue and Speedy come from 1001fonts.com
+and are in `assets/fonts/`. They're free for personal, non-commercial use
+(Superglue is public domain); licences are in `assets/fonts/licences/`.
+
+## Testing safely with the Firebase emulators
+
+Install Java and the Firebase CLI, then run
+`firebase emulators:start --only auth,firestore --project demo-ibdp-tech-club`
+in this folder and open http://localhost:8765/?emulator. The site then talks
+to the emulators (with the real security rules) instead of your real project.
+
+## Limits to know about
+
+- Screenshots are shrunk in the browser to under about 700 KB, and a small
+  thumbnail is made for lists. The full image only downloads when someone
+  opens a project. That keeps 20 people well inside the free Firestore limits.
+- Anyone who can sign in can see all projects. That's the point of the gallery,
+  so don't upload anything private.
+- To restrict sign-ups to your club only, the simplest way is to turn off
+  **Email/Password** and keep **Google**, then check the user list under
+  **Authentication → Users** now and then.
