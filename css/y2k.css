@@ -688,3 +688,18 @@ body.dark .tama { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 
 #radioSeek { width: 100%; margin: 6px 0 0; padding: 0; height: 10px; border: none; background: none; accent-color: var(--led); }
 .radio-credit { margin: 8px 0 0; font-size: .85rem; opacity: .8; overflow-wrap: anywhere; }
 .radio-credit a { color: var(--accent2); }
+
+/* radio tabs, my spotify, rules, my posts */
+.radio-tabs { display: flex; gap: 4px; margin: -4px 0 10px; }
+.radio-tabs button {
+  font-family: "VT323", monospace; font-size: 1.15rem; padding: 2px 12px; cursor: pointer; border-radius: 8px 8px 0 0;
+  background: transparent; color: var(--text); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); border-bottom: none; opacity: .7;
+}
+.radio-tabs button.on { opacity: 1; background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.spotify-frame { display: block; width: 100%; border: 0; border-radius: 12px; margin-bottom: 8px; }
+.rules ol { padding-left: 22px; line-height: 1.45; }
+.rules li { margin-bottom: 8px; }
+.my-posts { list-style: none; margin: 8px 0 10px; padding: 0; max-height: 220px; overflow-y: auto; }
+.my-posts li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px dotted color-mix(in srgb, var(--text) 30%, transparent); overflow-wrap: anywhere; }
+.my-posts .btn { padding: 2px 10px; font-size: .85rem; }
+.gb-hint { margin: 6px 0 0; opacity: .75; }

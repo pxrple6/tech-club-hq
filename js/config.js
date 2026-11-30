@@ -45,3 +45,9 @@ export const PET_LIFESPAN_HOURS = 168; // 7 days
 
 // 4) Club name shown on the site.
 export const CLUB_NAME = "IBDP Tech Club";
+
+// 5) Moderators: club leaders who can delete ANY post that breaks the club
+//    rules. Add their Firebase user IDs (Firebase console → Authentication →
+//    Users → "User UID" column), e.g. ["AbC123..."]. Put the same IDs in
+//    firestore.rules too (the isMod function near the top).
+export const MODERATORS = [];

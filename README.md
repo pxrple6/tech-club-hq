@@ -28,6 +28,9 @@ The site needs a Firebase project (free) before anyone can sign in. Until
 | Desktop icons, and windows you can drag by the title bar, minimise (_), maximise (□) and close (×). Closed windows wait on the taskbar. Double-click a title bar to snap it back. Spots are remembered in each browser | home, `js/desktop.js` |
 | **club_radio.exe**: a music player with 4 chiptune songs by real artists, released as CC0 (public domain). Play, pause, skip, seek, volume and an equaliser | home, `js/radio.js` |
 | **Guestbook**: leave a short message for the club in a chosen ink colour; you can delete your own | home |
+| **my spotify** tab in the radio: paste a Spotify playlist, album, song or podcast link to play it with Spotify's own player (full songs if you're logged in to Spotify in that browser) | home |
+| **Delete your posts** from your CAS folder, the gallery (open a project), the guestbook (×), or **customise → My posts**, which can also delete everything you've posted | anywhere |
+| **Club rules** (rules.txt on the desktop, Start menu, sign-up) and a filter that blocks swearing (English + Hindi, including spelling tricks), phone numbers and emails in names, titles, reflections and guestbook messages | `js/rules.js` |
 | Sparkle cursor trail (turn it off in **customise**) and a secret party mode: type ↑↑↓↓←→←→ B A, or use Start → Party mode | anywhere |
 
 Your artwork from Pinterest, the sticker site, the Y2K mockup and your club
@@ -144,7 +147,7 @@ to the emulators (with the real security rules) instead of your real project.
 
 Browsers keep copies of the site's files for a few minutes. To make sure
 everyone gets matching files after a change, bump the version number: replace
-every `?v=7` with `?v=8` (in `index.html` and the `js/` files), then commit and push.
+every `?v=8` with `?v=9` (in `index.html` and the `js/` files), then commit and push.
 
 ## Music credits
 
@@ -159,3 +162,15 @@ shrunk to `.m4a` files in `assets/music/`. No credit is required, but here it is
 | cas_reflection_lofi.ogg | [Apple Cider](https://opengameart.org/content/apple-cider) | Zane Little Music |
 
 To change a song, put a new file in `assets/music/` and edit `TRACKS` at the top of `js/radio.js`.
+
+## Club rules, the swear filter and moderators
+
+- The rules text and the word lists are in `js/rules.js`. Add a word to
+  `ANYWHERE` (blocked even inside other words) or `WHOLE_WORD` (blocked only
+  on its own, so "ass" doesn't block "class").
+- `firestore.rules` blocks the worst words too (the `clean` function), so
+  nobody can skip the filter by editing the page. Publish the rules again
+  after changing them.
+- **Moderators** can delete anyone's posts. Find a leader's ID in Firebase
+  (Authentication → Users → User UID), then add it to `MODERATORS` in
+  `js/config.js` **and** to `isMod()` in `firestore.rules`, and publish the rules.

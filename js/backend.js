@@ -1,5 +1,5 @@
 // Data layer: Firebase Authentication + Cloud Firestore.
-import { firebaseConfig, PROJECT_TYPES, REFLECTION_BONUS } from "./config.js?v=7";
+import { firebaseConfig, PROJECT_TYPES, REFLECTION_BONUS } from "./config.js?v=8";
 
 export function pointsFor(type, reflection) {
   const base = PROJECT_TYPES[type]?.points ?? 0;
@@ -80,6 +80,11 @@ class FirebaseBackend {
     const { getDocs, query, collection, orderBy, limit } = this.F;
     const s = await getDocs(query(collection(this.db, "guestbook"), orderBy("createdAt", "desc"), limit(40)));
     return s.docs.map((d) => { const x = d.data(); return { id: d.id, ...x, createdAt: x.createdAt?.toMillis?.() ?? Date.now() }; });
+  }
+  async listMyGuestbook(uid) {
+    const { getDocs, query, collection, where } = this.F;
+    const s = await getDocs(query(collection(this.db, "guestbook"), where("uid", "==", uid)));
+    return s.docs.map((d) => ({ id: d.id, ...d.data() }));
   }
   deleteGuestbook(id) { return this.F.deleteDoc(this.F.doc(this.db, "guestbook", id)); }
   async listProjects() {

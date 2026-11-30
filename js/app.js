@@ -1,9 +1,10 @@
-import { createBackend, pointsFor } from "./backend.js?v=7";
-import { PROJECT_TYPES, REFLECTION_BONUS, CLUB_NAME, PET_LIFESPAN_HOURS } from "./config.js?v=7";
-import { STICKER_PACKS } from "./stickers.js?v=7";
-import { renderPet, petHealth, petState, DEVICES } from "./pet.js?v=7";
-import { mountRadio } from "./radio.js?v=7";
-import { initDesktop, party } from "./desktop.js?v=7";
+import { createBackend, pointsFor } from "./backend.js?v=8";
+import { PROJECT_TYPES, REFLECTION_BONUS, CLUB_NAME, PET_LIFESPAN_HOURS, MODERATORS } from "./config.js?v=8";
+import { CLUB_RULES, checkText } from "./rules.js?v=8";
+import { STICKER_PACKS } from "./stickers.js?v=8";
+import { renderPet, petHealth, petState, DEVICES } from "./pet.js?v=8";
+import { mountRadio } from "./radio.js?v=8";
+import { initDesktop, party } from "./desktop.js?v=8";
 
 // ------------------------------------------------------------
 // helpers
@@ -189,6 +190,39 @@ async function loadData() {
   [state.projects, state.users] = await Promise.all([state.backend.listProjects(), state.backend.listUsers()]);
 }
 const myProjects = () => state.projects.filter((p) => p.uid === state.user.uid);
+const isMod = () => MODERATORS.includes(state.user?.uid);
+const canDelete = (uid) => uid === state.user?.uid || isMod();
+// re-draw whatever page is open (after deleting something)
+function refresh() { ({ home: renderHome, upload: renderUpload, timeline: renderTimeline, leaderboard: renderBoard, gallery: renderGallery, customize: renderCustomize }[state.view] || renderHome)(); }
+async function removeProject(id) {
+  const p = state.projects.find((x) => x.id === id);
+  if (!p || !canDelete(p.uid)) return;
+  const whose = p.uid === state.user.uid ? "your project" : `${p.name}'s project (as a moderator)`;
+  if (!confirm(`Delete ${whose} “${p.title}”? Its points go too. This can't be undone.`)) return;
+  try { await state.backend.deleteProject(id); await loadData(); closeModal(); refresh(); toast("Deleted"); }
+  catch (err) { toast("Couldn't delete: " + err.message); }
+}
+async function deleteAllMine() {
+  const mine = myProjects();
+  let notes = [];
+  try { notes = await state.backend.listMyGuestbook(state.user.uid); } catch {}
+  if (!mine.length && !notes.length) { toast("You haven't posted anything yet"); return; }
+  if (!confirm(`Delete ALL your posts: ${mine.length} project${mine.length === 1 ? "" : "s"} and ${notes.length} guestbook message${notes.length === 1 ? "" : "s"}? Your points go back to 0. This can't be undone.`)) return;
+  try {
+    for (const p of mine) await state.backend.deleteProject(p.id);
+    for (const n of notes) await state.backend.deleteGuestbook(n.id);
+    await loadData(); refresh(); toast("All your posts are deleted");
+  } catch (err) { toast("Couldn't delete everything: " + err.message); }
+}
+function showRules() {
+  openModal("📜 rules.txt", `
+    <div class="rules">
+      <p>${esc(CLUB_NAME)} is a school club, so everything here should be something you'd happily show a teacher.</p>
+      <ol>${CLUB_RULES.map(([h, d]) => `<li><b>${esc(h)}.</b> ${esc(d)}</li>`).join("")}</ol>
+      <p class="hint">Posts are checked for swearing and personal info before they're saved. If something slips through, tell a club leader.</p>
+      <button class="btn btn-pink" data-close>Got it ✦</button>
+    </div>`);
+}
 function lastFedFor(uid) {
   const mine = state.projects.filter((p) => p.uid === uid);
   const u = state.users.find((x) => x.uid === uid);
@@ -271,6 +305,30 @@ function renderHome() {
     </div>`;
 }
 
+// "my spotify": paste a Spotify link, it's shown with Spotify's own player
+function spotifyEmbed(url) {
+  const m = /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(playlist|album|track|artist|episode|show)\/([A-Za-z0-9]{22})/.exec(String(url || ""));
+  return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}` : null;
+}
+function renderSpotify() {
+  const embed = spotifyEmbed(state.profile.spotify);
+  const tall = embed && !/\/(track|episode)\//.test(embed);
+  $("#spotifyMount").innerHTML = embed
+    ? `<iframe class="spotify-frame" src="${embed}?utm_source=generator&theme=0" height="${tall ? 352 : 152}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="My Spotify"></iframe>
+       <div class="row between"><p class="hint">Log in to Spotify in this browser to hear full songs (otherwise 30-second previews).</p>
+       <button type="button" class="btn" id="spUnlink">unlink</button></div>`
+    : `<form id="spForm" class="stack">
+         <label>Paste a Spotify link <input id="spUrl" placeholder="https://open.spotify.com/playlist/..." autocomplete="off"></label>
+         <p class="hint">In Spotify: open a playlist, album, song or podcast → <b>Share</b> → <b>Copy link</b>. Only you see it here.</p>
+         <button class="btn btn-pink">link my spotify</button>
+         <p id="spError" class="error" role="alert"></p>
+       </form>`;
+}
+async function saveSpotify(value) {
+  await state.backend.saveProfile(state.user.uid, { spotify: value });
+  state.profile.spotify = value; renderSpotify();
+}
+
 // guestbook window on the home page
 const okColor = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : "#ff5cb4");
 async function renderGuestbook() {
@@ -278,7 +336,7 @@ async function renderGuestbook() {
   try { notes = await state.backend.listGuestbook(); } catch (err) { $("#gbError").textContent = "Couldn't load the guestbook: " + err.message; return; }
   $("#gbMount").innerHTML = notes.length
     ? notes.map((n) => `<li style="--ink:${okColor(n.color)}"><div class="gb-head"><b>${esc(n.name)}</b><time>${esc(ago(n.createdAt))}</time>
-        ${n.uid === state.user.uid ? `<button type="button" class="gb-del" data-gbdel="${esc(n.id)}" aria-label="Delete my message">×</button>` : ""}</div>
+        ${canDelete(n.uid) ? `<button type="button" class="gb-del" data-gbdel="${esc(n.id)}" aria-label="Delete this message" title="Delete">×</button>` : ""}</div>
         <p>${esc(n.text)}</p></li>`).join("")
     : `<li class="gb-empty">No messages yet. Be the first to sign! ✦</li>`;
 }
@@ -398,7 +456,8 @@ function openProject(id) {
   if (!p) return;
   openModal(`${esc(p.title)} by ${esc(p.name)}`, `
     <img class="modal-img" id="modalImg" src="${safeImg(p.thumb)}" alt="Screenshot of ${esc(p.title)}">
-    <div style="margin-top:16px;display:grid">${guestCheck(p, "mint")}</div>`);
+    <div style="margin-top:16px;display:grid">${guestCheck(p, "mint")}</div>
+    ${canDelete(p.uid) ? `<div class="tl-actions" style="justify-content:flex-end">${p.uid === state.user.uid ? `<button class="btn" data-edit="${esc(p.id)}">edit</button>` : ""}<button class="btn" data-del="${esc(p.id)}">delete${p.uid === state.user.uid ? "" : " (mod)"}</button></div>` : ""}`);
   state.backend.getImage(id).then((full) => { const im = $("#modalImg"); if (full && im) im.src = safeImg(full); }).catch(() => {});
 }
 function openModal(title, html) {
@@ -419,6 +478,8 @@ function editProject(id) {
     </form>`);
   on("#editForm", "submit", async (e) => {
     e.preventDefault();
+    const bad = checkText($("#edTitle").value) || checkText($("#edRef").value);
+    if (bad) { toast(bad); return; }
     try {
       await state.backend.updateProject(id, p.type, { title: $("#edTitle").value.trim(), reflection: $("#edRef").value.trim() });
       await loadData(); closeModal(); renderTimeline(); toast("Saved");
@@ -473,6 +534,13 @@ function renderCustomize() {
       <p class="hint">Upload up to 8 of your own images (PNGs with see-through backgrounds look best).</p>
       <input type="file" id="myStickerFile" accept="image/*" multiple>
       <div class="my-stickers">${(t.custom || []).map((src, i) => `<figure><img src="${safeImg(src)}" alt="My sticker ${i + 1}"><button data-rmsticker="${i}" aria-label="Remove">×</button></figure>`).join("")}</div>
+    </div>
+    <div class="panel">
+      <h3>My posts</h3>
+      <p class="hint">Delete any project here, in your <b>CAS folder</b>, or by opening it in the <b>gallery</b>. Delete guestbook messages with their ×.</p>
+      <ul class="my-posts">${myProjects().map((p) => `<li><span>${esc(p.title)}</span><button class="btn" data-del="${esc(p.id)}">delete</button></li>`).join("") || "<li>No projects yet.</li>"}</ul>
+      <button class="btn" id="deleteAllBtn">Delete all my posts</button>
+      <p class="hint" style="margin-top:8px">${isMod() ? "✦ You're a moderator: you can delete anyone's posts." : `<button type="button" class="linkish" data-rules>club rules</button>`}</p>
     </div>`;
 }
 function onCustomInput(e) {
@@ -485,6 +553,8 @@ function onCustomInput(e) {
   } else if (el.dataset.pack) {
     t.packs = { ...t.packs, [el.dataset.pack]: el.checked }; layout = null;
   } else if (el.id === "petNameInput") {
+    if (checkText(el.value)) { el.setCustomValidity("Keep it clean ✦"); el.reportValidity(); return; }
+    el.setCustomValidity("");
     state.profile.petName = el.value.trim() || "Bonbon";
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => state.backend.saveProfile(state.user.uid, { petName: state.profile.petName, theme: t }), 700);
@@ -504,6 +574,7 @@ async function enterApp() {
   show("#appView");
   if (!state.radio && $("#radioMount")) { state.radio = mountRadio($("#radioMount")); initDesktop(); }
   if ($("#gbMount")) renderGuestbook();
+  if ($("#spotifyMount")) renderSpotify();
   await loadData();
   applyTheme(state.theme);
   setView("home");
@@ -535,7 +606,9 @@ async function main() {
   });
   on("#onboardForm", "submit", async (e) => {
     e.preventDefault();
-    const data = { name: $("#obName").value.trim(), petName: $("#obPet").value.trim() || "Bonbon", createdAt: Date.now(), theme: DEFAULT_THEME };
+    const bad = checkText($("#obName").value) || checkText($("#obPet").value);
+    if (bad) { $("#obError").textContent = bad; return; }
+    const data = { name: $("#obName").value.trim(), petName: $("#obPet").value.trim() || "Bonbon", createdAt: Date.now(), theme: DEFAULT_THEME, agreedToRules: Date.now() };
     await b.saveProfile(state.user.uid, data);
     state.profile = { uid: state.user.uid, ...data };
     toast(`${data.petName} hatched! Feed it by uploading code.`);
@@ -550,10 +623,9 @@ async function main() {
     const z = e.target.closest("[data-zoom]"); if (z) openProject(z.dataset.zoom);
     const o = e.target.closest("[data-open]"); if (o) openProject(o.dataset.open);
     const ed = e.target.closest("[data-edit]"); if (ed) editProject(ed.dataset.edit);
-    const del = e.target.closest("[data-del]");
-    if (del && confirm("Delete this project? Its points go too.")) {
-      b.deleteProject(del.dataset.del).then(loadData).then(() => { renderTimeline(); toast("Deleted"); });
-    }
+    const del = e.target.closest("[data-del]"); if (del) removeProject(del.dataset.del);
+    if (e.target.closest("[data-rules]")) showRules();
+    if (e.target.id === "deleteAllBtn") deleteAllMine();
     const pr = e.target.closest("[data-preset]");
     if (pr) {
       const keep = { device: state.theme.device, packs: state.theme.packs, stickerCount: state.theme.stickerCount, stickerPos: state.theme.stickerPos, custom: state.theme.custom, ledText: state.theme.ledText };
@@ -580,11 +652,32 @@ async function main() {
   on("#binIcon", "click", () => toast(["Recycle bin is empty. Unlike your CAS folder, hopefully ✦", "Nothing in here but old semicolons;", "You can't delete Bonbon. Nice try."][Math.floor(Math.random() * 3)]));
   on("#partyBtn", "click", () => { $("#startMenu").classList.add("hidden"); party(); });
 
+  // radio tabs + my spotify
+  document.addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-rtab]");
+    if (tab) {
+      const sp = tab.dataset.rtab === "spotify";
+      $$("[data-rtab]").forEach((b) => { b.classList.toggle("on", b === tab); b.setAttribute("aria-selected", b === tab); });
+      $("#radioMount").classList.toggle("hidden", sp); $("#spotifyMount").classList.toggle("hidden", !sp);
+      if (sp) state.radio?.stop();
+    }
+    if (e.target.id === "spUnlink" && confirm("Unlink your Spotify?")) saveSpotify("").catch((err) => toast(err.message));
+  });
+  document.addEventListener("submit", async (e) => {
+    if (e.target.id !== "spForm") return;
+    e.preventDefault();
+    const embed = spotifyEmbed($("#spUrl").value);
+    if (!embed) { $("#spError").textContent = "That isn't a Spotify link. Use Share → Copy link in Spotify."; return; }
+    try { await saveSpotify(embed); toast("Spotify linked ♪"); } catch (err) { $("#spError").textContent = "Couldn't save: " + err.message; }
+  });
+
   // guestbook
   on("#gbForm", "submit", async (e) => {
     e.preventDefault();
     const text = $("#gbText").value.trim();
     if (!text) return;
+    const bad = checkText(text);
+    if (bad) { $("#gbError").textContent = bad; return; }
     const btn = $("#gbBtn"); btn.disabled = true; $("#gbError").textContent = "";
     try {
       await b.signGuestbook({ uid: state.user.uid, name: state.profile.name }, { text, color: okColor($("[name=gbColor]:checked").value) });
@@ -618,6 +711,8 @@ async function main() {
   on("#uploadForm", "submit", async (e) => {
     e.preventDefault();
     if (!imageData) { $("#upError").textContent = "Add a screenshot of your code first."; return; }
+    const bad = checkText($("#upTitle").value) || checkText($("#upReflection").value);
+    if (bad) { $("#upError").textContent = bad; return; }
     const btn = $("#upBtn"); btn.disabled = true; btn.textContent = "Uploading...";
     try {
       const data = { title: $("#upTitle").value.trim(), type: $("#upType").value, reflection: $("#upReflection").value.trim(), image: imageData, thumb: thumbData };

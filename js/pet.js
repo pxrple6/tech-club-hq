@@ -1,7 +1,7 @@
 // Bonbon: a round, candy-shaped pixel pet (with wrapper twists on each side)
 // that only eats code. Every project upload fills it up; it loses health
 // steadily and faints if nobody uploads for PET_LIFESPAN_HOURS.
-import { PET_LIFESPAN_HOURS } from "./config.js?v=7";
+import { PET_LIFESPAN_HOURS } from "./config.js?v=8";
 
 // Devices Bonbon can live in: pictures from the pet sticker sheet.
 // screen = where the LCD sits, as % of the picture [left, top, width, height].

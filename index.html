@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=Silkscreen&family=Pixelify+Sans:wght@400;700&family=Comic+Neue:wght@400;700&family=Caveat:wght@500;700&family=Permanent+Marker&family=Nunito:wght@400;800&family=Courier+Prime&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/y2k.css?v=7">
+  <link rel="stylesheet" href="css/y2k.css?v=8">
 </head>
 <body>
   <!-- pink LED ticker (like the scrolling sign in the club video) -->
@@ -63,6 +63,8 @@
         <form id="onboardForm" class="stack">
           <label>What should we call you? <input id="obName" maxlength="30" required></label>
           <label>Name your coding pet <input id="obPet" maxlength="20" value="Bonbon" required></label>
+          <label class="check-row"><input type="checkbox" id="obRules" required> I've read the <button type="button" class="linkish" data-rules>club rules</button> and I'll follow them</label>
+          <p id="obError" class="error" role="alert"></p>
           <button class="btn btn-pink wide">Hatch my pet</button>
         </form>
       </div>
@@ -94,6 +96,7 @@
           <button type="button" class="desk-icon" data-view="gallery"><img src="assets/stickers/retro-02.webp" alt="" draggable="false">gallery</button>
           <button type="button" class="desk-icon" data-focus="radio"><img src="assets/stickers/retro-22.webp" alt="" draggable="false">club radio</button>
           <button type="button" class="desk-icon" data-focus="guestbook"><img src="assets/stickers/retro-18.webp" alt="" draggable="false">guestbook</button>
+          <button type="button" class="desk-icon" data-rules><img src="assets/stickers/retro-20.webp" alt="" draggable="false">rules.txt</button>
           <button type="button" class="desk-icon" id="binIcon"><img src="assets/stickers/retro-16.webp" alt="" draggable="false">recycle bin</button>
           <button type="button" class="desk-icon" data-view="customize"><img src="assets/stickers/retro-19.webp" alt="" draggable="false">customise</button>
         </nav>
@@ -114,7 +117,14 @@
           </div>
           <div class="win" data-win="radio">
             <div class="win-title"><span><img class="t-ico" src="assets/stickers/retro-22.webp" alt="">club_radio.exe</span><span class="win-btns"><i title="Minimise">_</i><i title="Maximise">□</i><i title="Close">×</i></span></div>
-            <div class="win-body" id="radioMount"></div>
+            <div class="win-body">
+              <div class="radio-tabs" role="tablist">
+                <button type="button" role="tab" class="on" data-rtab="club" aria-selected="true">club radio</button>
+                <button type="button" role="tab" data-rtab="spotify" aria-selected="false">my spotify</button>
+              </div>
+              <div id="radioMount"></div>
+              <div id="spotifyMount" class="hidden"></div>
+            </div>
           </div>
           <div class="win" data-win="updates">
             <div class="win-title"><span><img class="t-ico" src="assets/stickers/retro-14.webp" alt="">u p d a t e s . l o g</span><span class="win-btns"><i title="Minimise">_</i><i title="Maximise">□</i><i title="Close">×</i></span></div>
@@ -137,6 +147,7 @@
                   <button class="btn btn-pink" id="gbBtn">sign it</button>
                 </div>
               </form>
+              <p class="hint gb-hint">keep it kind ✦ <button type="button" class="linkish" data-rules>club rules</button></p>
               <p id="gbError" class="error" role="alert"></p>
               <ol class="gb-list" id="gbMount"></ol>
             </div>
@@ -173,6 +184,7 @@
             </div>
           </form>
           <p id="upError" class="error" role="alert"></p>
+          <p class="hint">Only post your own work, and keep it school-friendly: <button type="button" class="linkish" data-rules>club rules</button>.</p>
         </div>
       </div>
     </section>
@@ -232,6 +244,7 @@
           <button data-view="customize">Customise</button>
           <button data-view="home" data-focus="radio">Club radio</button>
           <button data-view="home" data-focus="guestbook">Guestbook</button>
+          <button data-rules>Club rules</button>
           <button id="partyBtn">Party mode ✦</button>
           <button id="signOutBtn">Sign out</button>
         </div>
@@ -251,6 +264,6 @@
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
   <div id="toast" class="toast hidden" role="status"></div>
 
-  <script type="module" src="js/app.js?v=7"></script>
+  <script type="module" src="js/app.js?v=8"></script>
 </body>
 </html>

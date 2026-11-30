@@ -2,14 +2,28 @@ rules_version = '2';
 
 // Security rules for Code for CAS / Tech Club HQ.
 // - Only signed-in people can read anything.
-// - You can only create, edit or delete your OWN profile and projects.
+// - You can only create, edit or delete your OWN profile and posts.
+//   Moderators (see isMod) can also delete anyone's posts.
 // - Points can't be faked: they must match the project type
 //   (+5 if the reflection is at least 200 characters).
 //   Keep these numbers in sync with PROJECT_TYPES in js/config.js.
+// - Names, titles, reflections and guestbook messages can't contain the
+//   worst swear words, even if someone skips the website's own filter.
+//   The full list lives in js/rules.js; the main words are repeated in clean().
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
+
+    // Club leaders who can delete any post. Paste their Firebase user IDs
+    // (Authentication → Users → User UID), e.g. ['AbC123', 'XyZ789'].
+    // Keep in sync with MODERATORS in js/config.js.
+    function isMod() { return signedIn() && request.auth.uid in []; }
+
+    // true if the text has none of the blocked words
+    function clean(s) {
+      return !s.lower().matches('[\\s\\S]*(fuck|shit|bitch|cunt|nigg|fagg|retard|porn|whore|slut|chutiy|bhenchod|behenchod|madarchod|bhosd)[\\s\\S]*');
+    }
 
     function basePoints(t) {
       return {
@@ -23,17 +37,27 @@ service cloud.firestore {
 
     function validProject(d) {
       return d.type is string && basePoints(d.type) >= 0
-        && d.title is string && d.title.size() > 0 && d.title.size() <= 60
-        && d.reflection is string && d.reflection.size() <= 2000
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 60 && clean(d.title)
+        && d.reflection is string && d.reflection.size() <= 2000 && clean(d.reflection)
         && ((d.reflection.size() >= 200 && d.points == basePoints(d.type) + 5)
             || (d.reflection.size() < 200 && d.points == basePoints(d.type)));
+    }
+
+    // a linked Spotify must be one of Spotify's own player addresses (or empty)
+    function validSpotify(d) {
+      return !('spotify' in d) || d.spotify == ''
+        || (d.spotify is string && d.spotify.matches('^https://open\\.spotify\\.com/embed/(playlist|album|track|artist|episode|show)/[A-Za-z0-9]{22}$'));
     }
 
     match /users/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.name is string
-        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30;
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
+        && clean(request.resource.data.name)
+        && (!('petName' in request.resource.data) || (request.resource.data.petName is string
+            && request.resource.data.petName.size() <= 20 && clean(request.resource.data.petName)))
+        && validSpotify(request.resource.data);
       allow delete: if false;
     }
 
@@ -48,7 +72,7 @@ service cloud.firestore {
       allow update: if signedIn() && resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'reflection', 'points'])
         && validProject(request.resource.data);
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isMod());
     }
 
     // Guestbook: short messages. Nobody can edit them; you can delete your own.
@@ -60,10 +84,11 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 30
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 200
+        && clean(request.resource.data.text)
         && request.resource.data.color is string && request.resource.data.color.matches('^#[0-9a-fA-F]{6}$')
         && request.resource.data.createdAt == request.time;
       allow update: if false;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isMod());
     }
 
     // Full-size screenshots, one per project, owned by the project's author.
@@ -73,7 +98,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && get(/databases/$(database)/documents/projects/$(id)).data.uid == request.auth.uid
         && request.resource.data.image is string && request.resource.data.image.size() < 1000000;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isMod());
     }
   }
 }
