@@ -21,10 +21,10 @@ The site needs a Firebase project (free) before anyone can sign in. Until
 | Points per project, plus +5 for a reflection of 200+ characters | `js/config.js` |
 | Leaderboard (with everyone's pet status) | **leaderboard** tab |
 | Everyone's projects as polaroids, filter by person and type | **gallery** tab |
-| Title font and text font (including 5 Y2K fonts), all colours, background pattern, LED message, pet name and colour, sticker packs, sticker count, your own stickers, 5 presets | **customise** tab |
+| Title font and text font (including 5 Y2K fonts), all colours, background pattern, LED message, pet name and colour, sticker packs, sticker count, your own stickers, 5 presets (LED night is the default) | **customise** tab |
 | Drag stickers anywhere: their spots are saved | any page |
 | **Bonbon**, the round candy pet: full after every upload, loses health over 7 days, faints at 0, revived by uploading | `js/pet.js` |
-| "The IBDP Times" newspaper with the latest uploads and hungry pets | home |
+| **updates.log** with the latest uploads and hungry pets, plus a status box with a club points counter | home |
 
 Your artwork from Pinterest, the sticker site, the Y2K mockup and your club
 video is cut into 86 stickers in `assets/stickers/`, grouped into packs:
@@ -108,9 +108,7 @@ To add your own sticker packs, put images in `assets/stickers/` named
 
 ## Paper backgrounds
 
-The guest checks (`assets/paper/guest-check-mint|pink|cream.webp`) and the
-IBDP Times masthead and newsprint (`assets/paper/ibdp-times-masthead.webp`,
-`newsprint.webp`) are blank images; the website writes on top of them. To
+The guest checks (`assets/paper/guest-check-mint|pink|cream.webp`) are blank images; the website writes on top of them. To
 swap in your own, keep the same file names and sizes (guest check 800×1200
 with 16 ruled lines starting 280px from the top, 48px apart).
 

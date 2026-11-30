@@ -122,28 +122,48 @@ label { display: block; font-weight: 700; }
 
 /* ---------- home ---------- */
 .grid-home { display: grid; grid-template-columns: minmax(280px, 340px) 1fr; gap: 20px; align-items: start; }
-.grid-home .paper { grid-column: 1 / -1; }
+.home-col { display: grid; gap: 20px; align-content: start; min-width: 0; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
 .stat { background: #fff; border: 2px solid #3b2a52; border-radius: 6px; padding: 10px; }
 .stat b { display: block; font-family: "VT323", monospace; font-size: 2.6rem; line-height: 1; color: var(--accent); }
 .next-up { margin-top: 14px; }
 
-/* newspaper feed */
-.paper {
-  background: #f1efe9; color: #1c1c1c; padding: 18px 22px; border: 1px solid #bbb; box-shadow: var(--shadow);
-  font-family: "Times New Roman", Times, serif; transform: rotate(-.4deg); position: relative; z-index: 2;
-  background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.025) 0 1px, transparent 1px 3px);
+/* updates.log (replaces the old newspaper) */
+.log { list-style: none; margin: 0; padding: 0; }
+.log li { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px dashed color-mix(in srgb, var(--accent) 40%, transparent); overflow-wrap: anywhere; }
+.log li:last-child { border-bottom: none; }
+.log time {
+  font-family: "VT323", monospace; font-size: 1.1rem; text-align: center; align-self: start; padding: 1px 0;
+  background: var(--accent); color: #fff; border-radius: 4px;
 }
-.paper-masthead {
-  font-family: "UnifrakturCook", "Old English Text MT", "Times New Roman", serif; font-size: 2.4rem; text-align: center;
-  border-bottom: 3px double #333; margin: 0 0 4px; font-weight: 700;
+.log li.warn time { background: #ffb020; color: #2b1d3a; }
+.log small { display: block; opacity: .75; margin-top: 2px; font-size: .95rem; }
+.log-pts { font-family: "VT323", monospace; color: var(--accent); font-size: 1.15rem; }
+.log-empty { font-family: "VT323", monospace; font-size: 1.3rem; margin: 0; line-height: 1.4; }
+.linkish { background: none; border: none; padding: 0; color: var(--accent2); text-decoration: underline dotted; cursor: pointer; font: inherit; }
+
+/* status box: hit counter + 88×31 buttons */
+.status-label { margin: 0 0 6px; text-align: center; font-size: .95rem; letter-spacing: .15em; text-transform: uppercase; opacity: .8; }
+.counter { display: flex; justify-content: center; gap: 3px; }
+.counter span {
+  font-family: "VT323", monospace; font-size: 2rem; line-height: 1; width: 26px; padding: 4px 0; text-align: center;
+  background: linear-gradient(180deg, #2a2a2a 0 48%, #111 52%); color: #7dff9a; border: 1px solid #555; border-radius: 3px;
+  text-shadow: 0 0 6px #3dff6e;
 }
-.paper-date { display: flex; justify-content: space-between; font-size: .85rem; border-bottom: 1px solid #333; padding-bottom: 4px; }
-.paper-cols { columns: 3 220px; column-gap: 24px; column-rule: 1px solid #bbb; margin-top: 12px; }
-.paper-cols article { break-inside: avoid; margin-bottom: 14px; }
-.paper-cols h3 { margin: 0 0 4px; font-size: 1.15rem; line-height: 1.15; }
-.paper-cols p { margin: 0; font-size: .95rem; text-align: justify; overflow-wrap: anywhere; }
-.paper-cols h3 { overflow-wrap: anywhere; }
+.status-list { margin: 14px 0 0; display: grid; gap: 4px; }
+.status-list div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dotted color-mix(in srgb, var(--text) 30%, transparent); }
+.status-list dt { opacity: .75; }
+.status-list dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.badges { display: grid; grid-template-columns: repeat(2, 88px); gap: 6px; justify-content: center; margin-top: 14px; }
+.b88 {
+  width: 88px; height: 31px; display: grid; place-items: center; text-align: center; font-family: "Silkscreen", monospace;
+  font-size: 9px; line-height: 1.05; color: #fff; border: 1px solid #000; outline: 1px solid rgba(255,255,255,.35); outline-offset: -3px;
+  text-shadow: 1px 1px 0 #000;
+}
+.b-pink { background: linear-gradient(180deg, #ff9ad1, #c2186b); }
+.b-blue { background: linear-gradient(180deg, #8fc7ff, #2453c4); }
+.b-gold { background: linear-gradient(180deg, #ffe38a, #b07a00); }
+.b-green { background: linear-gradient(180deg, #a6ffb8, #158a3a); }
 
 /* ---------- upload ---------- */
 .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -322,6 +342,7 @@ body.stickers-front #stickerLayer { z-index: 4; }
 /* ---------- print (CAS export) ---------- */
 @media print {
   body { background: #fff !important; padding: 0; }
+  body::before, body::after { display: none !important; }
   .led, #stickerLayer, .topbar, .taskbar, .tl-actions, #exportBtn, .view:not(#view-timeline) { display: none !important; }
   #view-timeline { display: block !important; }
   .win { box-shadow: none; border: none; }
@@ -397,20 +418,6 @@ textarea.gc-writing:focus { background: rgba(255,255,255,.15); }
 .tl-entry .guest-check { max-width: 360px; }
 
 /* ============================================================
-   THE IBDP TIMES: masthead image + newsprint paper
-   ============================================================ */
-.paper {
-  background: url(../assets/paper/newsprint.webp) repeat; padding: 0 0 18px; border: 1px solid #c9c5b8;
-  transform: rotate(-.4deg);
-}
-.paper-head { position: relative; aspect-ratio: 1600 / 300; background: url(../assets/paper/ibdp-times-masthead.webp) center / 100% 100% no-repeat; container-type: inline-size; }
-.paper-dateline {
-  position: absolute; left: 2%; right: 2%; top: 77.5%; height: 14%; display: flex; justify-content: space-between; align-items: center;
-  font-family: "Times New Roman", serif; font-size: 1.35cqw; text-transform: uppercase; letter-spacing: .06em; color: #1c1c1c;
-}
-.paper-cols { padding: 0 22px; }
-
-/* ============================================================
    footer note
    ============================================================ */
 .ai-note {
@@ -432,3 +439,113 @@ textarea.gc-writing:focus { background: rgba(255,255,255,.15); }
 .mini-pet.pet-ok { background: #fff6c8; }
 .mini-pet.pet-hungry { background: #ffe3c8; }
 .mini-pet.pet-sick, .mini-pet.pet-dead { background: #ffd6de; }
+
+/* ============================================================
+   NEON MODE: used automatically by dark themes (LED night is the
+   default). Inspired by Y2K Neocities sites: glossy rounded panels,
+   spaced-out headings, glowing text, CRT scanlines and a starfield.
+   ============================================================ */
+body.dark {
+  --line: color-mix(in srgb, var(--accent) 55%, #000);
+  --surface: color-mix(in srgb, var(--win) 70%, #2a2236);
+  --glow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+  --shadow: 0 0 0 1px #000, 0 0 22px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+/* twinkling starfield behind everything */
+body.dark::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 33% 72%, #ffd1ec, transparent),
+    radial-gradient(1.5px 1.5px at 58% 34%, #e3d6ff, transparent), radial-gradient(1px 1px at 81% 12%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 91% 63%, #ffd1ec, transparent), radial-gradient(1px 1px at 22% 88%, #fff, transparent),
+    radial-gradient(1px 1px at 69% 91%, #e3d6ff, transparent), radial-gradient(1.5px 1.5px at 46% 8%, #fff, transparent);
+  background-size: 420px 420px; animation: twinkle 4s steps(2) infinite;
+}
+@keyframes twinkle { 50% { opacity: .45; } }
+/* CRT scanlines on top */
+body.dark::after {
+  content: ""; position: fixed; inset: 0; z-index: 35; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+}
+@media (prefers-reduced-motion: reduce) { body.dark::before { animation: none; } }
+
+body.dark .chrome {
+  background: linear-gradient(180deg, #fff 0%, #ffd1ec 35%, var(--accent) 60%, var(--accent2) 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 0;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 80%, transparent)) drop-shadow(0 0 22px color-mix(in srgb, var(--accent2) 55%, transparent));
+}
+body.dark .hero-sub { letter-spacing: .25em; text-transform: lowercase; color: var(--accent2); text-shadow: 0 0 8px var(--accent2); }
+
+body.dark .win {
+  background: linear-gradient(180deg, rgba(255,255,255,.05), transparent 120px), var(--win);
+  border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+}
+body.dark .win-title {
+  font-family: "VT323", monospace; font-size: 1.35rem; font-weight: 400; letter-spacing: .18em; text-transform: lowercase;
+  background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 55%), linear-gradient(90deg, var(--title1), var(--title2));
+  border-bottom: 1px solid var(--line); text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 80%, transparent); padding: 4px 12px;
+}
+body.dark .win-btns i {
+  border-radius: 50%; width: 18px; height: 18px; font-size: .7rem; color: #fff; border: 1px solid rgba(255,255,255,.5);
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.6), transparent 45%), color-mix(in srgb, var(--accent) 60%, #000);
+}
+
+body.dark .btn {
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 60%), var(--surface);
+  color: var(--text); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 0 0 1px #000; padding: 8px 18px;
+}
+body.dark .btn:hover { box-shadow: 0 0 0 1px #000, var(--glow); }
+body.dark .btn-pink, body.dark .tab.active {
+  background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0) 55%), var(--accent); color: #fff; border-color: #ffb3dc;
+  box-shadow: 0 0 0 1px #000, var(--glow);
+}
+body.dark .btn-blue {
+  background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0) 55%), var(--accent2); color: #fff; border-color: #d9ccff;
+  box-shadow: 0 0 0 1px #000, 0 0 14px color-mix(in srgb, var(--accent2) 45%, transparent);
+}
+body.dark .tab {
+  font-family: "VT323", monospace; font-size: 1.25rem; font-weight: 400; letter-spacing: .08em; border-radius: 999px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line); box-shadow: none; padding: 3px 14px;
+}
+body.dark .tab:hover:not(.active) { color: #fff; box-shadow: var(--glow); }
+
+body.dark input, body.dark select, body.dark textarea:not(.gc-writing) {
+  background: #0c0a11; color: var(--text); border: 1px solid #4a3a5e; border-radius: 8px;
+}
+body.dark input:focus, body.dark select:focus, body.dark textarea:not(.gc-writing):focus { outline: none; border-color: var(--accent); box-shadow: var(--glow); }
+body.dark input[type=checkbox], body.dark input[type=range] { accent-color: var(--accent); }
+body.dark input[type=range] { background: none; border: none; }
+
+body.dark .stat, body.dark .panel, body.dark .chip:not(.pts), body.dark .my-stickers button {
+  background: var(--surface); color: var(--text); border: 1px solid #3a2d4c;
+}
+body.dark .panel label, body.dark .stat { color: var(--text); }
+body.dark .stat b, body.dark .board .pts { text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent); }
+body.dark .panel h3 { color: var(--accent); }
+body.dark .chip.pts { border-color: #ffb3dc; }
+body.dark .drop { background: repeating-conic-gradient(#120f18 0 25%, #1a1522 0 50%) 0 0 / 20px 20px; color: var(--text); border: 2px dashed var(--line); }
+body.dark .drop.over { background: #241a2e; }
+body.dark .board li { border-bottom-color: #2c2338; }
+body.dark .timeline li::before { border-color: #000; box-shadow: var(--glow); }
+body.dark .error { color: #ff7b93; }
+body.dark .orb { box-shadow: inset -10px -12px 0 rgba(0,0,0,.18), 0 0 28px color-mix(in srgb, var(--shell, var(--accent)) 45%, transparent); }
+body.dark .log time { box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* glassy taskbar */
+body.dark .taskbar {
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0)), rgba(14,10,20,.88);
+  border-top: 1px solid var(--line); box-shadow: 0 -4px 18px color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--text); backdrop-filter: blur(6px); font-family: "VT323", monospace; font-size: 1.15rem;
+}
+body.dark .start-btn {
+  background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0) 55%), var(--accent); color: #fff;
+  border: 1px solid #ffb3dc; border-radius: 999px; box-shadow: var(--glow);
+}
+body.dark .start-logo { color: #fff; }
+body.dark .task-clock { border: 1px solid var(--line); border-radius: 6px; background: #000; color: var(--led); text-shadow: 0 0 6px var(--led); }
+body.dark .start-menu { background: var(--win); color: var(--text); border: 1px solid var(--line); border-radius: 10px 10px 10px 0; overflow: hidden; box-shadow: var(--shadow); }
+body.dark .start-items button:hover { background: var(--accent); color: #fff; }
+
+body.dark .ai-note { background: color-mix(in srgb, var(--win) 90%, transparent); color: var(--text); border: 1px dashed var(--line); }
+body.dark .modal { background: rgba(5, 2, 10, .75); }
+body.dark .btn:not(.btn-pink):not(.btn-blue), body.dark .tab:not(.active), body.dark .taskbar, body.dark .start-menu { color: var(--text); }

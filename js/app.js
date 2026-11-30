@@ -29,21 +29,30 @@ function show(id) { ["#loginView", "#onboardView", "#appView"].forEach((v) => $(
 // theme
 // ------------------------------------------------------------
 const ALL_PACKS = Object.keys(STICKER_PACKS);
+// The default look is "LED night": black, neon pink and purple, glowing like the club's LED sign.
 const DEFAULT_THEME = {
-  font: "Pixelify Sans", titleFont: "Hooey", text: "#2b1d3a", bg: "#ffd6ea", pattern: "dots", patternColor: "#ffffff",
-  accent: "#ff4fa3", accent2: "#6aa8ff", title1: "#ff8ccf", title2: "#a98bff", win: "#fff8fd",
+  font: "VT323", titleFont: "Cyberwave 2000", text: "#ffe3f3", bg: "#0b0a10", pattern: "grid", patternColor: "#1c1726",
+  accent: "#ff4fa3", accent2: "#a98bff", title1: "#3a0020", title2: "#a4006a", win: "#16121d",
   led: "#ff5cb4", ledText: "Welcome to IBDP Tech Club ✦ ship something every week ✦ keep Bonbon fed ✦",
-  shell: "#ff9ccf", glitter: false,
+  shell: "#ff5cb4", glitter: false,
   packs: Object.fromEntries(ALL_PACKS.map((p) => [p, true])),
   stickerCount: 14, stickersFront: false, stickerPos: {}, custom: [],
 };
+// Light presets list every colour so switching back from the dark default is complete.
+const LIGHT = { text: "#2b1d3a", font: "Pixelify Sans", titleFont: "Hooey" };
 const PRESETS = {
-  "Bubblegum (default)": {},
-  "Dollhouse blue": { bg: "#cfe6ff", pattern: "stars", patternColor: "#ffffff", accent: "#ff5fb0", accent2: "#4c7dff", title1: "#7fb6ff", title2: "#c8a2ff", win: "#f7fbff", shell: "#9cc8ff" },
-  "LED night": { bg: "#111111", pattern: "grid", patternColor: "#262626", text: "#ffd9d9", accent: "#ff4fa3", accent2: "#a98bff", title1: "#3a0020", title2: "#a4006a", win: "#1d1d1d", led: "#ff5cb4", font: "VT323", titleFont: "Cyberwave 2000", shell: "#444444" },
-  "Guest check mint": { bg: "#e3f0e1", pattern: "lines", patternColor: "#9fc0dc", text: "#1d2b6b", accent: "#e8336f", accent2: "#1d3c9a", title1: "#5f9e7a", title2: "#1d3c9a", win: "#f6fbf5", font: "Courier Prime", shell: "#8fd1a6" },
-  "Sky & clouds": { bg: "#9fd8ff", pattern: "sky", accent: "#ff6fb5", accent2: "#3d8bff", title1: "#ffa6d8", title2: "#7cc4ff", win: "#ffffff", shell: "#ffe27a" },
+  "LED night (default)": {},
+  "Bubblegum": { ...LIGHT, bg: "#ffd6ea", pattern: "dots", patternColor: "#ffffff", accent: "#ff4fa3", accent2: "#6aa8ff", title1: "#ff8ccf", title2: "#a98bff", win: "#fff8fd", shell: "#ff9ccf" },
+  "Dollhouse blue": { ...LIGHT, bg: "#cfe6ff", pattern: "stars", patternColor: "#ffffff", accent: "#ff5fb0", accent2: "#4c7dff", title1: "#7fb6ff", title2: "#c8a2ff", win: "#f7fbff", shell: "#9cc8ff" },
+  "Guest check mint": { ...LIGHT, bg: "#e3f0e1", pattern: "lines", patternColor: "#9fc0dc", text: "#1d2b6b", accent: "#e8336f", accent2: "#1d3c9a", title1: "#5f9e7a", title2: "#1d3c9a", win: "#f6fbf5", font: "Courier Prime", shell: "#8fd1a6" },
+  "Sky & clouds": { ...LIGHT, bg: "#9fd8ff", pattern: "sky", patternColor: "#ffffff", accent: "#ff6fb5", accent2: "#3d8bff", title1: "#ffa6d8", title2: "#7cc4ff", win: "#ffffff", shell: "#ffe27a" },
 };
+// Dark backgrounds switch the whole page into neon mode (see body.dark in y2k.css).
+function isDark(hex) {
+  const n = parseInt(String(hex).replace("#", "").padEnd(6, "0").slice(0, 6), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return 0.299 * r + 0.587 * g + 0.114 * b < 110;
+}
 const Y2K_FONTS = ["Hooey", "Cyberwave 2000", "Astroz", "Superglue", "Speedy"];
 const FONTS = [...Y2K_FONTS, "Pixelify Sans", "VT323", "Press Start 2P", "Silkscreen", "Comic Neue", "Comic Sans MS", "Caveat", "Permanent Marker", "Nunito", "Courier Prime", "Times New Roman", "Arial"];
 const PATTERNS = { dots: "Polka dots", hearts: "Hearts", stars: "Stars", checker: "Checkerboard", grid: "Grid", stripes: "Stripes", lines: "Lined paper", sky: "Sky gradient", plain: "Plain" };
@@ -79,6 +88,7 @@ function applyTheme(t) {
   document.body.style.backgroundImage = p.image;
   document.body.style.backgroundSize = p.size;
   document.body.classList.toggle("stickers-front", !!t.stickersFront);
+  document.body.classList.toggle("dark", isDark(t.bg));
   $("#ledText").textContent = t.ledText || " ";
   renderStickers();
 }
@@ -224,18 +234,36 @@ function renderHome() {
     <button class="btn btn-pink" data-go="upload">Upload a project</button>
     <button class="btn" data-go="leaderboard">See leaderboard</button>`;
 
-  const latest = state.projects.slice(0, 5);
+  // updates.log: newest uploads, the leader and hungry pets, like a Neocities update box
+  const dm = (ms) => new Date(ms).toLocaleDateString(undefined, { day: "2-digit", month: "2-digit" });
   const hungry = board.filter((r) => r.uid !== state.user.uid && petHealth(lastFedFor(r.uid)) < 40).slice(0, 2);
   const leader = board[0];
-  const articles = [
-    ...latest.map((p) => `<article><h3>${esc(p.name)} ships “${esc(p.title)}”</h3>
-      <p>${esc((p.reflection || "No reflection yet.").slice(0, 150))}${(p.reflection || "").length > 150 ? "…" : ""} <i>(+${p.points} pts, ${ago(p.createdAt)})</i></p></article>`),
-    leader ? `<article><h3>${esc(leader.name)} leads the leaderboard</h3><p>With ${leader.points} points from ${leader.count} projects. Rivals are said to be “typing furiously”.</p></article>` : "",
-    ...hungry.map((r) => `<article><h3>BREAKING: ${esc(r.name)}’s pet is hungry</h3><p>Witnesses report sad pixel noises. Experts recommend uploading a project immediately.</p></article>`),
+  const entries = [
+    ...state.projects.slice(0, 6).map((p) => `<li><time>${dm(p.createdAt)}</time><div>
+      <b>${esc(p.name)}</b> shipped <button type="button" class="linkish" data-open="${esc(p.id)}">“${esc(p.title)}”</button> <span class="log-pts">+${p.points}</span>
+      ${p.reflection ? `<small>${esc(p.reflection.slice(0, 110))}${p.reflection.length > 110 ? "…" : ""}</small>` : ""}</div></li>`),
+    ...hungry.map((r) => `<li class="warn"><time>!!</time><div><b>${esc(r.name)}</b>’s pet is hungry. Upload something, quick!</div></li>`),
   ].join("");
-  $("#newsMount").innerHTML = `
-    <div class="paper-head" role="img" aria-label="The IBDP Times"><div class="paper-dateline"><span>${fmtDate(Date.now())}</span><span>${esc(CLUB_NAME)} edition</span><span>Price: one semicolon</span></div></div>
-    <div class="paper-cols">${articles || "<article><h3>Error 404: News Not Found</h3><p>Nobody has shipped anything yet. Be the first!</p></article>"}</div>`;
+  $("#updatesMount").innerHTML = entries
+    ? `<ol class="log">${entries}</ol>`
+    : `<p class="log-empty">&gt; 404: no updates found_<br>Nobody has shipped anything yet. Be the first!</p>`;
+
+  // status box: hit-counter style club total + 88×31 buttons
+  const total = board.reduce((s, r) => s + r.points, 0);
+  const digits = String(total).padStart(6, "0").split("").map((d) => `<span>${d}</span>`).join("");
+  $("#statusMount").innerHTML = `
+    <p class="status-label">club points so far</p>
+    <div class="counter" aria-label="${total} club points">${digits}</div>
+    <dl class="status-list">
+      <div><dt>members</dt><dd>${board.length}</dd></div>
+      <div><dt>projects</dt><dd>${state.projects.length}</dd></div>
+      <div><dt>top coder</dt><dd>${leader ? esc(leader.name) : "nobody yet"}</dd></div>
+      <div><dt>mood</dt><dd>${petHealth(lastFedFor(state.user.uid)) > 50 ? "✦ coding ✦" : "needs snacks"}</dd></div>
+    </dl>
+    <div class="badges" aria-hidden="true">
+      <span class="b88 b-pink">BONBON<br>APPROVED</span><span class="b88 b-blue">MADE WITH<br>NOTEPAD</span>
+      <span class="b88 b-gold">BEST VIEWED<br>1024×768</span><span class="b88 b-green">HTML<br>4 EVER</span>
+    </div>`;
 }
 
 function renderUpload() {
