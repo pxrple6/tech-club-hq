@@ -1,7 +1,7 @@
 // Bonbon: a round, candy-shaped pixel pet (with wrapper twists on each side)
 // that only eats code. Every project upload fills it up; it loses health
 // steadily and faints if nobody uploads for PET_LIFESPAN_HOURS.
-import { PET_LIFESPAN_HOURS } from "./config.js?v=4";
+import { PET_LIFESPAN_HOURS } from "./config.js?v=5";
 
 // 16×16 sprites. # = dark pixel, + = mid-tone pixel, . = empty.
 const BODY_TOP = [

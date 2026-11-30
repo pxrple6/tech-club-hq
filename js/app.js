@@ -1,9 +1,9 @@
-import { createBackend, pointsFor } from "./backend.js?v=4";
-import { PROJECT_TYPES, REFLECTION_BONUS, CLUB_NAME, PET_LIFESPAN_HOURS } from "./config.js?v=4";
-import { STICKER_PACKS } from "./stickers.js?v=4";
-import { renderPet, petHealth, petState } from "./pet.js?v=4";
-import { mountRadio } from "./radio.js?v=4";
-import { initDesktop, party } from "./desktop.js?v=4";
+import { createBackend, pointsFor } from "./backend.js?v=5";
+import { PROJECT_TYPES, REFLECTION_BONUS, CLUB_NAME, PET_LIFESPAN_HOURS } from "./config.js?v=5";
+import { STICKER_PACKS } from "./stickers.js?v=5";
+import { renderPet, petHealth, petState } from "./pet.js?v=5";
+import { mountRadio } from "./radio.js?v=5";
+import { initDesktop, party } from "./desktop.js?v=5";
 
 // ------------------------------------------------------------
 // helpers
@@ -575,6 +575,7 @@ async function main() {
   on("#galType", "change", renderGallery);
   on("#startBtn", "click", () => $("#startMenu").classList.toggle("hidden"));
   on("#signOutBtn", "click", () => { state.radio?.stop(); b.signOut(); });
+  on("#binIcon", "click", () => toast(["Recycle bin is empty. Unlike your CAS folder, hopefully ✦", "Nothing in here but old semicolons;", "You can't delete Bonbon. Nice try."][Math.floor(Math.random() * 3)]));
   on("#partyBtn", "click", () => { $("#startMenu").classList.add("hidden"); party(); });
 
   // guestbook
