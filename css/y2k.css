@@ -685,3 +685,6 @@ body.dark .tama { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 
 .tama-btn.pressed { animation: press .25s; }
 @keyframes press { 40% { background: rgba(0,0,0,.25); transform: scale(.85); } }
 .tama-name { font-family: "Hooey", var(--font); font-size: 1.5rem; line-height: 1; color: #fff; -webkit-text-stroke: 1.5px #3b2a52; paint-order: stroke fill; margin-top: -4px; }
+#radioSeek { width: 100%; margin: 6px 0 0; padding: 0; height: 10px; border: none; background: none; accent-color: var(--led); }
+.radio-credit { margin: 8px 0 0; font-size: .85rem; opacity: .8; overflow-wrap: anywhere; }
+.radio-credit a { color: var(--accent2); }

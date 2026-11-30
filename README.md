@@ -26,7 +26,7 @@ The site needs a Firebase project (free) before anyone can sign in. Until
 | **Bonbon**, the pixel pet: lives inside a tamagotchi from the pet sticker sheet (pick pink hearts, sprinkles, blue gingham, galaxy, angel or the original candy orb in **customise**). The A / B / C buttons on the picture work: feed, play, status. Full after every upload, loses health over 7 days, faints at 0, revived by uploading | `js/pet.js` |
 | **updates.log** with the latest uploads and hungry pets, plus a status box with a club points counter | home |
 | Desktop icons, and windows you can drag by the title bar, minimise (_), maximise (□) and close (×). Closed windows wait on the taskbar. Double-click a title bar to snap it back. Spots are remembered in each browser | home, `js/desktop.js` |
-| **club_radio.exe**: a chiptune player with 4 original songs, written as notes and played by the browser (no music files) | home, `js/radio.js` |
+| **club_radio.exe**: a music player with 4 chiptune songs by real artists, released as CC0 (public domain). Play, pause, skip, seek, volume and an equaliser | home, `js/radio.js` |
 | **Guestbook**: leave a short message for the club in a chosen ink colour; you can delete your own | home |
 | Sparkle cursor trail (turn it off in **customise**) and a secret party mode: type ↑↑↓↓←→←→ B A, or use Start → Party mode | anywhere |
 
@@ -144,4 +144,18 @@ to the emulators (with the real security rules) instead of your real project.
 
 Browsers keep copies of the site's files for a few minutes. To make sure
 everyone gets matching files after a change, bump the version number: replace
-every `?v=6` with `?v=7` (in `index.html` and the `js/` files), then commit and push.
+every `?v=7` with `?v=8` (in `index.html` and the `js/` files), then commit and push.
+
+## Music credits
+
+The radio's songs are CC0 (public domain) tracks from OpenGameArt.org,
+shrunk to `.m4a` files in `assets/music/`. No credit is required, but here it is:
+
+| On the radio | Song | Artist |
+|---|---|---|
+| bonbon_theme.mid | [Talking Cute](https://opengameart.org/content/talking-cute-chiptune) | Pro Sensory |
+| dial_up_dreams.wav | [moon chime](https://opengameart.org/content/moon-chime) | obscure music |
+| midnight_compile.exe | [Summer Sunday](https://opengameart.org/content/summer-sunday) | celestialghost8 |
+| cas_reflection_lofi.ogg | [Apple Cider](https://opengameart.org/content/apple-cider) | Zane Little Music |
+
+To change a song, put a new file in `assets/music/` and edit `TRACKS` at the top of `js/radio.js`.

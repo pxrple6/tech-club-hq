@@ -1,9 +1,9 @@
-import { createBackend, pointsFor } from "./backend.js?v=6";
-import { PROJECT_TYPES, REFLECTION_BONUS, CLUB_NAME, PET_LIFESPAN_HOURS } from "./config.js?v=6";
-import { STICKER_PACKS } from "./stickers.js?v=6";
-import { renderPet, petHealth, petState, DEVICES } from "./pet.js?v=6";
-import { mountRadio } from "./radio.js?v=6";
-import { initDesktop, party } from "./desktop.js?v=6";
+import { createBackend, pointsFor } from "./backend.js?v=7";
+import { PROJECT_TYPES, REFLECTION_BONUS, CLUB_NAME, PET_LIFESPAN_HOURS } from "./config.js?v=7";
+import { STICKER_PACKS } from "./stickers.js?v=7";
+import { renderPet, petHealth, petState, DEVICES } from "./pet.js?v=7";
+import { mountRadio } from "./radio.js?v=7";
+import { initDesktop, party } from "./desktop.js?v=7";
 
 // ------------------------------------------------------------
 // helpers

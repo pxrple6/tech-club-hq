@@ -1,5 +1,5 @@
 // Data layer: Firebase Authentication + Cloud Firestore.
-import { firebaseConfig, PROJECT_TYPES, REFLECTION_BONUS } from "./config.js?v=6";
+import { firebaseConfig, PROJECT_TYPES, REFLECTION_BONUS } from "./config.js?v=7";
 
 export function pointsFor(type, reflection) {
   const base = PROJECT_TYPES[type]?.points ?? 0;
