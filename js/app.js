@@ -1,15 +1,17 @@
-import { createBackend, pointsFor } from "./backend.js";
-import { PROJECT_TYPES, REFLECTION_BONUS, CLUB_NAME, PET_LIFESPAN_HOURS } from "./config.js";
-import { STICKER_PACKS } from "./stickers.js";
-import { renderPet, petHealth, petState } from "./pet.js";
-import { mountRadio } from "./radio.js";
-import { initDesktop, party } from "./desktop.js";
+import { createBackend, pointsFor } from "./backend.js?v=4";
+import { PROJECT_TYPES, REFLECTION_BONUS, CLUB_NAME, PET_LIFESPAN_HOURS } from "./config.js?v=4";
+import { STICKER_PACKS } from "./stickers.js?v=4";
+import { renderPet, petHealth, petState } from "./pet.js?v=4";
+import { mountRadio } from "./radio.js?v=4";
+import { initDesktop, party } from "./desktop.js?v=4";
 
 // ------------------------------------------------------------
 // helpers
 // ------------------------------------------------------------
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+// add a listener only if the element exists (an old cached page must not crash the app)
+const on = (s, ev, fn) => $(s)?.addEventListener(ev, fn);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const safeImg = (src) => (typeof src === "string" && src.startsWith("data:image/")) || /^assets\//.test(src) ? src : "";
 const fmtDate = (ms) => new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
@@ -415,7 +417,7 @@ function editProject(id) {
       <p class="hint">Points update if your reflection passes ${REFLECTION_BONUS.minChars} characters.</p>
       <button class="btn btn-pink">Save</button>
     </form>`);
-  $("#editForm").addEventListener("submit", async (e) => {
+  on("#editForm", "submit", async (e) => {
     e.preventDefault();
     try {
       await state.backend.updateProject(id, p.type, { title: $("#edTitle").value.trim(), reflection: $("#edRef").value.trim() });
@@ -496,10 +498,10 @@ async function enterApp() {
   state.theme = { ...DEFAULT_THEME, ...(state.profile.theme || {}) };
   $("#taskUser").textContent = state.profile.name;
   $("#clubTitle").textContent = CLUB_NAME;
-  $("#deskUser").textContent = state.profile.name.toLowerCase().replace(/[^a-z0-9_]+/g, "_") || "me";
+  if ($("#deskUser")) $("#deskUser").textContent = state.profile.name.toLowerCase().replace(/[^a-z0-9_]+/g, "_") || "me";
   show("#appView");
-  if (!state.radio) { state.radio = mountRadio($("#radioMount")); initDesktop(); }
-  renderGuestbook();
+  if (!state.radio && $("#radioMount")) { state.radio = mountRadio($("#radioMount")); initDesktop(); }
+  if ($("#gbMount")) renderGuestbook();
   await loadData();
   applyTheme(state.theme);
   setView("home");
@@ -521,15 +523,15 @@ async function main() {
     } else enterApp();
   });
 
-  $("#googleBtn").addEventListener("click", () => b.signInGoogle().catch((e) => ($("#loginError").textContent = e.message)));
+  on("#googleBtn", "click", () => b.signInGoogle().catch((e) => ($("#loginError").textContent = e.message)));
   let mode = "in";
   $$("#emailForm button").forEach((btn) => btn.addEventListener("click", () => (mode = btn.dataset.mode)));
-  $("#emailForm").addEventListener("submit", (e) => {
+  on("#emailForm", "submit", (e) => {
     e.preventDefault(); $("#loginError").textContent = "";
     const fn = mode === "up" ? b.signUpEmail : b.signInEmail;
     fn.call(b, $("#email").value.trim(), $("#password").value).catch((err) => ($("#loginError").textContent = err.message));
   });
-  $("#onboardForm").addEventListener("submit", async (e) => {
+  on("#onboardForm", "submit", async (e) => {
     e.preventDefault();
     const data = { name: $("#obName").value.trim(), petName: $("#obPet").value.trim() || "Bonbon", createdAt: Date.now(), theme: DEFAULT_THEME };
     await b.saveProfile(state.user.uid, data);
@@ -562,21 +564,21 @@ async function main() {
     if (e.target.id === "resetPosBtn") { state.theme.stickerPos = {}; applyTheme(state.theme); saveThemeSoon(); }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
-  $("#customMount").addEventListener("input", onCustomInput);
-  $("#customMount").addEventListener("change", async (e) => {
+  on("#customMount", "input", onCustomInput);
+  on("#customMount", "change", async (e) => {
     if (e.target.id !== "myStickerFile") return;
     const files = [...e.target.files].slice(0, 8 - (state.theme.custom || []).length);
     for (const f of files) state.theme.custom = [...(state.theme.custom || []), await shrinkSticker(f)];
     layout = null; applyTheme(state.theme); saveThemeSoon(); renderCustomize();
   });
-  $("#galPerson").addEventListener("change", renderGallery);
-  $("#galType").addEventListener("change", renderGallery);
-  $("#startBtn").addEventListener("click", () => $("#startMenu").classList.toggle("hidden"));
-  $("#signOutBtn").addEventListener("click", () => { state.radio?.stop(); b.signOut(); });
-  $("#partyBtn").addEventListener("click", () => { $("#startMenu").classList.add("hidden"); party(); });
+  on("#galPerson", "change", renderGallery);
+  on("#galType", "change", renderGallery);
+  on("#startBtn", "click", () => $("#startMenu").classList.toggle("hidden"));
+  on("#signOutBtn", "click", () => { state.radio?.stop(); b.signOut(); });
+  on("#partyBtn", "click", () => { $("#startMenu").classList.add("hidden"); party(); });
 
   // guestbook
-  $("#gbForm").addEventListener("submit", async (e) => {
+  on("#gbForm", "submit", async (e) => {
     e.preventDefault();
     const text = $("#gbText").value.trim();
     if (!text) return;
@@ -587,11 +589,11 @@ async function main() {
     } catch (err) { $("#gbError").textContent = "Couldn't sign: " + err.message; }
     finally { btn.disabled = false; }
   });
-  $("#gbMount").addEventListener("click", async (e) => {
+  on("#gbMount", "click", async (e) => {
     const d = e.target.closest("[data-gbdel]");
     if (d && confirm("Delete your message?")) { await b.deleteGuestbook(d.dataset.gbdel); renderGuestbook(); }
   });
-  $("#exportBtn").addEventListener("click", () => window.print());
+  on("#exportBtn", "click", () => window.print());
 
   // upload form
   const drop = $("#drop"), file = $("#upFile");
@@ -608,9 +610,9 @@ async function main() {
   drop.addEventListener("dragleave", () => drop.classList.remove("over"));
   drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); takeFile(e.dataTransfer.files[0]); });
   document.addEventListener("paste", (e) => { if (state.view === "upload") { const f = [...e.clipboardData.files][0]; if (f) takeFile(f); } });
-  $("#upReflection").addEventListener("input", updatePointsPreview);
-  $("#upType").addEventListener("change", updatePointsPreview);
-  $("#uploadForm").addEventListener("submit", async (e) => {
+  on("#upReflection", "input", updatePointsPreview);
+  on("#upType", "change", updatePointsPreview);
+  on("#uploadForm", "submit", async (e) => {
     e.preventDefault();
     if (!imageData) { $("#upError").textContent = "Add a screenshot of your code first."; return; }
     const btn = $("#upBtn"); btn.disabled = true; btn.textContent = "Uploading...";

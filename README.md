@@ -139,3 +139,9 @@ to the emulators (with the real security rules) instead of your real project.
 - To restrict sign-ups to your club only, the simplest way is to turn off
   **Email/Password** and keep **Google**, then check the user list under
   **Authentication → Users** now and then.
+
+## Updating the site
+
+Browsers keep copies of the site's files for a few minutes. To make sure
+everyone gets matching files after a change, bump the version number: replace
+every `?v=4` with `?v=5` (in `index.html` and the `js/` files), then commit and push.
