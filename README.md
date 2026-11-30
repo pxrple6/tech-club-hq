@@ -23,7 +23,7 @@ The site needs a Firebase project (free) before anyone can sign in. Until
 | Everyone's projects as polaroids, filter by person and type | **gallery** tab |
 | Title font and text font (including 5 Y2K fonts), all colours, background pattern, LED message, pet name and colour, sticker packs, sticker count, your own stickers, 5 presets (LED night is the default) | **customise** tab |
 | Drag stickers anywhere: their spots are saved | any page |
-| **Bonbon**, the round candy pet: full after every upload, loses health over 7 days, faints at 0, revived by uploading | `js/pet.js` |
+| **Bonbon**, the pixel pet: lives inside a tamagotchi from the pet sticker sheet (pick pink hearts, sprinkles, blue gingham, galaxy, angel or the original candy orb in **customise**). The A / B / C buttons on the picture work: feed, play, status. Full after every upload, loses health over 7 days, faints at 0, revived by uploading | `js/pet.js` |
 | **updates.log** with the latest uploads and hungry pets, plus a status box with a club points counter | home |
 | Desktop icons, and windows you can drag by the title bar, minimise (_), maximise (□) and close (×). Closed windows wait on the taskbar. Double-click a title bar to snap it back. Spots are remembered in each browser | home, `js/desktop.js` |
 | **club_radio.exe**: a chiptune player with 4 original songs, written as notes and played by the browser (no music files) | home, `js/radio.js` |
@@ -144,4 +144,4 @@ to the emulators (with the real security rules) instead of your real project.
 
 Browsers keep copies of the site's files for a few minutes. To make sure
 everyone gets matching files after a change, bump the version number: replace
-every `?v=5` with `?v=6` (in `index.html` and the `js/` files), then commit and push.
+every `?v=6` with `?v=7` (in `index.html` and the `js/` files), then commit and push.

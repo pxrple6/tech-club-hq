@@ -1,7 +1,20 @@
 // Bonbon: a round, candy-shaped pixel pet (with wrapper twists on each side)
 // that only eats code. Every project upload fills it up; it loses health
 // steadily and faints if nobody uploads for PET_LIFESPAN_HOURS.
-import { PET_LIFESPAN_HOURS } from "./config.js?v=5";
+import { PET_LIFESPAN_HOURS } from "./config.js?v=6";
+
+// Devices Bonbon can live in: pictures from the pet sticker sheet.
+// screen = where the LCD sits, as % of the picture [left, top, width, height].
+// buttons = centres of the three real buttons [[x, y], ...] in %.
+// "orb" is the original round candy device, drawn in CSS.
+export const DEVICES = {
+  "pet-04": { label: "Pink hearts", w: 308, h: 380, screen: [27.5, 34, 45.5, 38], buttons: [[35.5, 87], [49.5, 89.5], [64, 87]] },
+  "pet-05": { label: "Sprinkles", w: 282, h: 380, screen: [26.5, 40, 46.5, 35], buttons: [[35, 89], [50, 91], [64.5, 89]] },
+  "pet-02": { label: "Blue gingham", w: 293, h: 380, screen: [27.5, 37.5, 45, 37], buttons: [[35, 88], [50, 90], [64.5, 88]] },
+  "pet-07": { label: "Galaxy", w: 301, h: 380, screen: [26.5, 33.5, 46.5, 39], buttons: [[34, 86], [49, 88], [64, 86]] },
+  "pet-03": { label: "Angel", w: 313, h: 380, screen: [33.5, 33, 42, 39.5], buttons: [[34, 87.5], [50, 89.5], [67.5, 87.5]] },
+  orb: { label: "Original candy orb" },
+};
 
 // 16×16 sprites. # = dark pixel, + = mid-tone pixel, . = empty.
 const BODY_TOP = [
@@ -100,32 +113,39 @@ function draw(canvas, sprite, ink = "#2e3a22", mid = "#6b7a55") {
 let timer = null;
 
 // Render the round device into `mount`.
-// opts: { name, shell, glitter, lastFedMs, projectCount, onFeed }
+// opts: { name, device, shell, glitter, lastFedMs, projectCount, onFeed }
 export function renderPet(mount, opts) {
   clearInterval(timer);
   const name = opts.name || "Bonbon";
   const health = petHealth(opts.lastFedMs);
   const st = petState(health);
   const hearts = Math.ceil(health / 25);
-  mount.innerHTML = `
-    <div class="orb ${opts.glitter ? "glitter" : ""}" style="--shell:${opts.shell || "#ff9ccf"}">
-      <span class="orb-label"></span>
-      <div class="lcd-frame">
+  const lcdHTML = `
         <div class="lcd ${st.key === "happy" ? "bounce" : ""}">
           <div class="icons"><span>♥${health}</span><span>${st.key === "dead" ? "x_x" : ""}</span></div>
           <canvas width="16" height="16" aria-label="${name} is ${st.label}"></canvas>
-        </div>
+        </div>`;
+  const btnLabels = [["feed", "A", "Feed (upload code)"], ["play", "B", "Play"], ["info", "C", "Status"]];
+  const dev = DEVICES[opts.device] || DEVICES["pet-04"];
+  const device = dev.w
+    ? `<div class="tama" style="aspect-ratio:${dev.w} / ${dev.h}">
+        <img src="assets/stickers/${opts.device in DEVICES ? opts.device : "pet-04"}.webp" alt="" draggable="false">
+        <div class="tama-screen" style="left:${dev.screen[0]}%;top:${dev.screen[1]}%;width:${dev.screen[2]}%;height:${dev.screen[3]}%">${lcdHTML}</div>
+        <div class="orb-buttons">${btnLabels.map(([act, l, t], i) =>
+          `<button class="tama-btn" data-act="${act}" title="${t}" aria-label="${l}: ${t}" style="left:${dev.buttons[i][0]}%;top:${dev.buttons[i][1]}%"></button>`).join("")}</div>
       </div>
-      <div class="orb-buttons">
-        <button data-act="feed" title="Feed (upload code)">A</button>
-        <button data-act="play" title="Play">B</button>
-        <button data-act="info" title="Status">C</button>
-      </div>
-    </div>
+      <span class="tama-name"></span>`
+    : `<div class="orb ${opts.glitter ? "glitter" : ""}" style="--shell:${opts.shell || "#ff9ccf"}">
+      <span class="orb-label"></span>
+      <div class="lcd-frame">${lcdHTML}</div>
+      <div class="orb-buttons">${btnLabels.map(([act, l, t]) => `<button data-act="${act}" title="${t}">${l}</button>`).join("")}</div>
+    </div>`;
+  mount.innerHTML = `
+    ${device}
     <div class="pet-hearts" aria-label="${hearts} of 4 hearts">${"♥".repeat(hearts)}${"♡".repeat(4 - hearts)}</div>
     <div class="pet-bar" aria-hidden="true"><span style="width:${health}%"></span></div>
     <p class="pet-msg" aria-live="polite"></p>`;
-  mount.querySelector(".orb-label").textContent = name;
+  mount.querySelector(".orb-label, .tama-name").textContent = name;
   const msg = mount.querySelector(".pet-msg");
   const msgs = MESSAGES[st.key];
   msg.textContent = opts.projectCount === 0 && st.key !== "dead"
@@ -142,6 +162,7 @@ export function renderPet(mount, opts) {
 
   mount.querySelector(".orb-buttons").addEventListener("click", (e) => {
     const act = e.target.dataset.act;
+    if (act) { e.target.classList.remove("pressed"); void e.target.offsetWidth; e.target.classList.add("pressed"); }
     if (act === "feed") opts.onFeed?.();
     if (act === "play") {
       lcd.classList.remove("wiggle"); void lcd.offsetWidth; lcd.classList.add("wiggle");

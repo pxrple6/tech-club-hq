@@ -1,9 +1,9 @@
-import { createBackend, pointsFor } from "./backend.js?v=5";
-import { PROJECT_TYPES, REFLECTION_BONUS, CLUB_NAME, PET_LIFESPAN_HOURS } from "./config.js?v=5";
-import { STICKER_PACKS } from "./stickers.js?v=5";
-import { renderPet, petHealth, petState } from "./pet.js?v=5";
-import { mountRadio } from "./radio.js?v=5";
-import { initDesktop, party } from "./desktop.js?v=5";
+import { createBackend, pointsFor } from "./backend.js?v=6";
+import { PROJECT_TYPES, REFLECTION_BONUS, CLUB_NAME, PET_LIFESPAN_HOURS } from "./config.js?v=6";
+import { STICKER_PACKS } from "./stickers.js?v=6";
+import { renderPet, petHealth, petState, DEVICES } from "./pet.js?v=6";
+import { mountRadio } from "./radio.js?v=6";
+import { initDesktop, party } from "./desktop.js?v=6";
 
 // ------------------------------------------------------------
 // helpers
@@ -38,7 +38,7 @@ const DEFAULT_THEME = {
   font: "VT323", titleFont: "Cyberwave 2000", text: "#ffe3f3", bg: "#0b0a10", pattern: "grid", patternColor: "#1c1726",
   accent: "#ff4fa3", accent2: "#a98bff", title1: "#3a0020", title2: "#a4006a", win: "#16121d",
   led: "#ff5cb4", ledText: "Welcome to IBDP Tech Club ✦ ship something every week ✦ keep Bonbon fed ✦",
-  shell: "#ff5cb4", glitter: false, sparkles: true,
+  shell: "#ff5cb4", glitter: false, sparkles: true, device: "pet-04",
   packs: Object.fromEntries(ALL_PACKS.map((p) => [p, true])),
   stickerCount: 14, stickersFront: false, stickerPos: {}, custom: [],
 };
@@ -221,7 +221,7 @@ function renderHome() {
   const t = state.theme;
   $("#petTitle").textContent = (state.profile.petName || "Bonbon").toLowerCase();
   renderPet($("#petMount"), {
-    name: state.profile.petName || "Bonbon", shell: t.shell, glitter: t.glitter,
+    name: state.profile.petName || "Bonbon", device: t.device, shell: t.shell, glitter: t.glitter,
     lastFedMs: lastFedFor(state.user.uid), projectCount: myProjects().length, onFeed: () => setView("upload"),
   });
   const board = leaderboard();
@@ -455,8 +455,9 @@ function renderCustomize() {
       ${color("led", "LED colour")}
       <h3 style="margin-top:16px">Pet</h3>
       <label>Pet name <input id="petNameInput" maxlength="20" value="${esc(state.profile.petName || "Bonbon")}"></label>
-      ${color("shell", "Shell colour")}
-      <label class="check-row"><input type="checkbox" data-k="glitter" ${t.glitter ? "checked" : ""}> Glitter shell</label>
+      <label>Device <select data-k="device">${Object.entries(DEVICES).map(([k, d]) => `<option value="${k}" ${k === (t.device || "pet-04") ? "selected" : ""}>${d.label}</option>`).join("")}</select></label>
+      ${(t.device || "pet-04") === "orb" ? `${color("shell", "Shell colour")}
+      <label class="check-row"><input type="checkbox" data-k="glitter" ${t.glitter ? "checked" : ""}> Glitter shell</label>` : ""}
       <label class="check-row"><input type="checkbox" data-k="sparkles" ${t.sparkles !== false ? "checked" : ""}> Sparkle cursor trail</label>
     </div>
     <div class="panel">
@@ -480,6 +481,7 @@ function onCustomInput(e) {
     const k = el.dataset.k;
     t[k] = el.type === "checkbox" ? el.checked : el.type === "range" ? Number(el.value) : el.value;
     if (k === "stickerCount") { $("#countOut").textContent = el.value; layout = null; }
+    if (k === "device") { applyTheme(t); saveThemeSoon(); renderCustomize(); return; }
   } else if (el.dataset.pack) {
     t.packs = { ...t.packs, [el.dataset.pack]: el.checked }; layout = null;
   } else if (el.id === "petNameInput") {
@@ -554,7 +556,7 @@ async function main() {
     }
     const pr = e.target.closest("[data-preset]");
     if (pr) {
-      const keep = { packs: state.theme.packs, stickerCount: state.theme.stickerCount, stickerPos: state.theme.stickerPos, custom: state.theme.custom, ledText: state.theme.ledText };
+      const keep = { device: state.theme.device, packs: state.theme.packs, stickerCount: state.theme.stickerCount, stickerPos: state.theme.stickerPos, custom: state.theme.custom, ledText: state.theme.ledText };
       state.theme = { ...DEFAULT_THEME, ...PRESETS[pr.dataset.preset], ...keep };
       applyTheme(state.theme); saveThemeSoon(); renderCustomize();
     }
